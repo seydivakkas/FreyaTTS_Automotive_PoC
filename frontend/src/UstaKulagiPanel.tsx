@@ -62,7 +62,17 @@ type Analiz = {
     tekrar_ariza: { sistem: string; onarim: string; tarih: string | null; gun_once: number | null; danisman_notu: string }[];
     llm_baglami: string[];
   };
-  yanit: { metin: string; soru: { amac: string; metin: string } | null; parcalar: Record<string, string>; ek_kararlari: EkKarari[] };
+  yanit: {
+    metin: string;
+    soru: { amac: string; metin: string } | null;
+    parcalar: Record<string, string>;
+    ek_kararlari: EkKarari[];
+    plan?: {
+      segments: { parca: string; text: string; kind: string; interruptible: boolean; focus: string[]; prozodi: { niyet: string; stil?: string; hiz?: number; f0?: number } }[];
+      turn_context: { expected_slot: string; freya_utterance_kind: string };
+      llm_cagrisi: number;
+    };
+  };
   yanit_ek_denetimi: unknown[];
   yer_adlari: { ad: string; yuzey: string; gosterim: string; kural: string; dinleme: string }[];
   is_emri_taslagi: Record<string, unknown> & {
@@ -120,6 +130,15 @@ const SEVIYE: Record<string, { ad: string; sinif: string }> = {
   BUGUN: { ad: "Bugün / en kısa sürede", sinif: "yellow" },
   ACIL: { ad: "ACİL — aracı kullanmayın", sinif: "red" },
 };
+const SLOT_ADI: Record<string, string> = {
+  yes_no: "evet / hayır",
+  free_text: "serbest anlatım",
+  plate: "plaka rakamları",
+  customer_name: "ad soyad",
+  vehicle_make_model: "marka model",
+  none: "yanıt beklenmiyor",
+};
+const TUR_ROZET: Record<string, string> = { info: "bilgi", question: "soru", safety: "güvenlik", confirmation: "teyit" };
 const AMAC_ADI: Record<string, string> = {
   ses_niteligi: "sesin niteliği",
   ayirt_edici: "iki adayı ayırma",
@@ -512,6 +531,28 @@ export function UstaKulagiPanel({ api }: Props) {
                 <blockquote className="uk-reply">{sonuc.yanit.metin}</blockquote>
                 {sonuc.yanit.soru && (
                   <span className="pill blue">Soru amacı: {AMAC_ADI[sonuc.yanit.soru.amac] ?? sonuc.yanit.soru.amac}</span>
+                )}
+                {sonuc.yanit.plan && (
+                  <div className="uk-block">
+                    <h4>Konuşma planı (F4'e öneri)</h4>
+                    <ol className="uk-plan">
+                      {sonuc.yanit.plan.segments.map((sg, i) => (
+                        <li key={i} className={`uk-seg ${sg.kind}`}>
+                          <span className={`pill ${sg.kind === "safety" ? "red" : sg.kind === "question" ? "blue" : ""}`}>{TUR_ROZET[sg.kind] ?? sg.kind}</span>
+                          <span className="uk-seg-text">{sg.text}</span>
+                          <small title="F4-C intent_prosody tablosundan; uygulayan F4-C">
+                            {sg.prozodi.stil ?? sg.prozodi.niyet}
+                            {sg.prozodi.hiz && sg.prozodi.hiz !== 1 ? ` · hız ×${sg.prozodi.hiz}` : ""}
+                            {sg.interruptible ? "" : " · 🔒 kesilemez"}
+                          </small>
+                        </li>
+                      ))}
+                    </ol>
+                    <small className="muted">
+                      Beklenen yanıt: <b>{SLOT_ADI[sonuc.yanit.plan.turn_context.expected_slot] ?? sonuc.yanit.plan.turn_context.expected_slot}</b> · LLM
+                      çağrısı: {sonuc.yanit.plan.llm_cagrisi}
+                    </small>
+                  </div>
                 )}
                 {sonuc.yanit.ek_kararlari.length > 0 && (
                   <table className="uk-ek-table">

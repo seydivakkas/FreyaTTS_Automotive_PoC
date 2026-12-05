@@ -557,3 +557,26 @@
 .uk-il.bileşik_aday {
   border-style: dashed;
 }
+.uk-plan {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.uk-seg {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  align-items: start;
+  font-size: 12px;
+}
+.uk-seg small {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.uk-seg.safety .uk-seg-text {
+  color: var(--danger-text);
+}
