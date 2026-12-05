@@ -189,3 +189,26 @@ def test_sk87_dinleme_seti_uretici(tmp_path):
     saat = next(s for s in satirlar if s["Test ID"] == "SAAT-15.00")
     assert saat["Yazılı metin"] == "Yarın 15.00'te sizi bekliyoruz." and "on beşte" in saat["Beklenen TTS metni"]
     assert (tmp_path / "set.csv").read_text(encoding="utf-8-sig").startswith("QA ID,Test ID")
+
+
+async def test_sk88_tekrar_soru_butcesini_harcamaz(monkeypatch):
+    from backend import dialogue
+
+    monkeypatch.setattr(settings, "servis_kabul_enabled", True)
+    monkeypatch.setattr(settings, "servis_kabul_max_soru", 1)
+    gorusme = dialogue.Dialogue("SK88")
+    await gorusme.answer("Arabam fren yapınca gıcır gıcır ediyor.")
+    durum = gorusme.servis_kabul
+    soru = durum["sonuc"]["yanit"]["soru"]["metin"]
+    assert await gorusme.answer("Tekrar eder misiniz?") == soru
+    assert len(durum["sorulanlar"]) == 1
+    assert len(durum["gecmis"]) == 1
+
+    cevap = await gorusme.answer("Bilmiyorum.")
+    assert "adınızı ve soyadınızı" in cevap
+    assert "Bilmiyorum" not in durum["sonuc"]["is_emri_taslagi"]["musteri_ifadesi"]
+    assert durum["sonuc"]["yanit"]["metin"] == cevap
+    assert durum["sonuc"]["yanit"]["plan"]["turn_context"]["expected_slot"] == "customer_name"
+
+    gorusme.reset_for_next_vehicle()
+    assert gorusme.servis_kabul is None

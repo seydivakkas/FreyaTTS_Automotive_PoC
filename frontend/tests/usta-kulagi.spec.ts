@@ -46,6 +46,9 @@ for (const width of [390, 1440]) {
         await route.fulfill({ json: { ornekler: [{ baslik: "Tümsekte takırtı", metin: analiz.parcalar[0] }] } });
       } else if (p === "/api/servis-kabul/analiz") {
         await route.fulfill({ json: analiz });
+      } else if (p === "/api/synthesize") {
+        expect(route.request().postDataJSON()).toEqual({ text: analiz.yanit.metin });
+        await route.fulfill({ status: 503, json: { detail: "Ses motoru hazır değil" } });
       } else if (p === "/api/servis-kabul/ek") {
         await route.fulfill({ json: { yazilis: "Peugeot", okunus: "pejo", ek_turu: "bulunma", ek: "da", yazili: "Peugeot'da",
           sesli: "pejoda", yazilisa_gore: "Peugeot'ta", fark: true, gerekce: "Okunuş “pejo”" } });
@@ -70,6 +73,9 @@ for (const width of [390, 1440]) {
     await page.getByRole("button", { name: "Dinle ve çözümle" }).click();
     await expect(page.locator(".uk-hl-yansima")).toContainText("takırtı");
     await expect(page.locator(".uk-reply").first()).toContainText("takırtıyı not aldım");
+    await expect(page.getByText("Leyla’nın son sorusu")).toBeVisible();
+    await page.getByRole("button", { name: "Leyla’nın sesini hazırla" }).click();
+    await expect(page.getByRole("alert")).toContainText("Ses motoru hazır değil");
     await expect(page.getByText("Planlı servis")).toBeVisible();
     await expect(page.getByText("TASLAK — servis danışmanı onayı gerekir")).toBeVisible();
     await expect(page.getByRole("button", { name: "Hafızaya kaydet" })).toBeDisabled();

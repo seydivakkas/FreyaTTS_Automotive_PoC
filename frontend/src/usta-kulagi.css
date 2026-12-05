@@ -587,3 +587,25 @@
   margin: 3px 0 0;
   accent-color: var(--accent);
 }
+
+.uk-next {
+  display: grid;
+  gap: .3rem;
+  padding: .75rem .9rem;
+  margin-block: .65rem;
+  background: #142942;
+  color: #e5efff;
+  border-inline-start: 3px solid #84b9ff;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.uk-listen {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+}
+
+.uk-listen audio {
+  width: min(100%, 25rem);
+}

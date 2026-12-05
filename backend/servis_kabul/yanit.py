@@ -193,7 +193,8 @@ def _prozodi(niyet: str) -> dict[str, Any]:
 
 def yanit_plani(parcalar: dict[str, str], seviye: str, soru: "Soru | None", odak: list[str], kapanis: str | None) -> dict[str, Any]:
     segmentler = []
-    for anahtar in _SIRA:
+    sira = ("guvenlik", "yanki") if seviye == "ACIL" else _SIRA
+    for anahtar in sira:
         metin = parcalar.get(anahtar)
         if not metin:
             continue
@@ -311,8 +312,8 @@ def olustur(
     odak = [e["yazili"] for e in ek_kararlari]
     if guvenlik.seviye == "ACIL":
         parcalar["guvenlik"] = guvenlik.musteri_mesaji
-        metin = " ".join(p for p in (y, guvenlik.musteri_mesaji) if p)
         plan = yanit_plani(parcalar, guvenlik.seviye, None, odak, None)
+        metin = " ".join(segment["text"] for segment in plan["segments"])
         return YanitSonucu(metin=metin, soru=None, parcalar=parcalar, ek_kararlari=ek_kararlari, plan=plan)
     if guvenlik.seviye == "BUGUN":
         parcalar["guvenlik"] = guvenlik.musteri_mesaji

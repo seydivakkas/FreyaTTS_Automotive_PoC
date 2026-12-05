@@ -6,11 +6,11 @@
  * Müşterinin kendi kelimeleriyle anlattığı arızayı (yansıma, koşul, konum)
  * servis danışmanının okuyacağı iş emri taslağına çevirir. Tanı koymaz.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import "./usta-kulagi.css";
 import { errorMessage } from "./ui";
-import type { ApiProps as Props } from "./api";
+import type { Props } from "./api";
 
 type Iz = {
   tur: string;
@@ -186,13 +186,42 @@ function Hece({ v }: { v: Vurgu }) {
   );
 }
 
-export function UstaKulagiPanel({ api }: Props) {
+export function UstaKulagiPanel({ api, rawApi }: Props) {
   const [durum, setDurum] = useState<Durum | null>(null);
   const [ornekler, setOrnekler] = useState<Ornek[]>([]);
   const [gorunum, setGorunum] = useState<"kabul" | "lab">("kabul");
   const [hata, setHata] = useState("");
   const [bilgi, setBilgi] = useState("");
   const [yukleniyor, setYukleniyor] = useState(false);
+  const istekSuruyor = useRef(false);
+  const sesSurumu = useRef(0);
+  const [ses, setSes] = useState<{ durum: "bos" | "hazirlaniyor" | "hazir" | "hata"; url?: string; hata?: string }>({ durum: "bos" });
+
+  useEffect(() => {
+    const url = ses.url;
+    return () => { if (url) URL.revokeObjectURL(url); };
+  }, [ses.url]);
+
+  useEffect(() => () => { sesSurumu.current += 1; }, []);
+
+  function sesiTemizle() {
+    sesSurumu.current += 1;
+    setSes({ durum: "bos" });
+  }
+
+  async function leylaSesiHazirla(metin: string) {
+    const surum = ++sesSurumu.current;
+    setSes({ durum: "hazirlaniyor" });
+    try {
+      const r = await rawApi("synthesize", "POST", { text: metin });
+      const wav = await r.blob();
+      if (surum !== sesSurumu.current) return;
+      if (wav.size === 0 || !wav.type.startsWith("audio/")) throw Error("Oynatılabilir ses alınamadı.");
+      setSes({ durum: "hazir", url: URL.createObjectURL(wav) });
+    } catch (e) {
+      if (surum === sesSurumu.current) setSes({ durum: "hata", hata: errorMessage(e) });
+    }
+  }
 
   // Kabul masası
   const [metin, setMetin] = useState("");
@@ -217,6 +246,8 @@ export function UstaKulagiPanel({ api }: Props) {
   const [ilFiltre, setIlFiltre] = useState("");
 
   async function calis(fn: () => Promise<void>) {
+    if (istekSuruyor.current) return;
+    istekSuruyor.current = true;
     setHata("");
     setBilgi("");
     setYukleniyor(true);
@@ -225,6 +256,7 @@ export function UstaKulagiPanel({ api }: Props) {
     } catch (e) {
       setHata(errorMessage(e));
     } finally {
+      istekSuruyor.current = false;
       setYukleniyor(false);
     }
   }
@@ -241,6 +273,12 @@ export function UstaKulagiPanel({ api }: Props) {
   const bekleyenSoru = sonuc?.yanit.soru?.amac ?? null;
 
   function sifirla() {
+    if (istekSuruyor.current) return;
+    sesiTemizle();
+    setHata("");
+    setBilgi("");
+    setPlaka("");
+    setKm("");
     setGecmis([]);
     setSorulanlar([]);
     setDogrulamaYaniti(null);
@@ -252,7 +290,7 @@ export function UstaKulagiPanel({ api }: Props) {
 
   async function dinle(girdi?: string, yeniPlaka?: string) {
     const soz = (girdi ?? metin).trim();
-    if (!soz) return;
+    if (!soz || !durum?.enabled || istekSuruyor.current) return;
     const dogrulamaTuru = bekleyenSoru === "dogrulama" && girdi === undefined;
     const yeniGecmis = dogrulamaTuru ? gecmis : [...gecmis, soz];
     const yeniDogrulama = dogrulamaTuru ? soz : dogrulamaYaniti;
@@ -266,13 +304,15 @@ export function UstaKulagiPanel({ api }: Props) {
         km: km ? Number(km) : null,
         sorulanlar,
       });
+      sesiTemizle();
+      setRiza(false);
       setSonuc(r);
       setGecmis(yeniGecmis);
       setDogrulamaYaniti(yeniDogrulama);
       if (r.yanit.soru) setSorulanlar((s) => (s.includes(r.yanit.soru!.amac) ? s : [...s, r.yanit.soru!.amac]));
       setAkis((a) => [
         ...a,
-        { kim: "musteri", metin: soz, not: dogrulamaTuru ? "doğrulama yanıtı" : undefined },
+        { kim: "musteri", metin: dogrulamaTuru ? "Doğrulama yanıtı alındı." : soz, not: undefined },
         { kim: "leyla", metin: r.yanit.metin, not: r.yanit.soru ? `soru: ${AMAC_ADI[r.yanit.soru.amac] ?? r.yanit.soru.amac}` : "kapanış" },
       ]);
       setMetin("");
@@ -280,6 +320,7 @@ export function UstaKulagiPanel({ api }: Props) {
   }
 
   async function ornekSec(o: Ornek) {
+    if (istekSuruyor.current) return;
     sifirla();
     setPlaka(o.plaka ?? "");
     setMetin(o.metin);
@@ -375,8 +416,8 @@ export function UstaKulagiPanel({ api }: Props) {
           <code>alembic upgrade head</code>). Türkçe Laboratuvarı bayraktan bağımsız çalışır.
         </div>
       )}
-      {hata && <div className="alert-box error">{hata}</div>}
-      {bilgi && <div className="alert-box success">{bilgi}</div>}
+      {hata && <div className="alert-box error" role="alert">{hata}</div>}
+      {bilgi && <div className="alert-box success" role="status">{bilgi}</div>}
 
       <div className="pill-switcher uk-switch" role="tablist">
         <button role="tab" aria-selected={gorunum === "kabul"} className={`pill-btn ${gorunum === "kabul" ? "active" : ""}`} onClick={() => setGorunum("kabul")}>
@@ -389,11 +430,15 @@ export function UstaKulagiPanel({ api }: Props) {
 
       {gorunum === "kabul" && (
         <div className="uk-grid">
-          <section className="card uk-col">
-            <h3>Müşteri ne dedi?</h3>
+          <section className="card uk-col" aria-busy={yukleniyor}>
+            <h3>Görüşme provası</h3>
+            {sonuc?.yanit.soru && <div className="uk-next" role="status">
+              <strong>Leyla’nın son sorusu</strong>
+              <span>{sonuc.yanit.soru.metin}</span>
+            </div>}
             <div className="uk-chips" aria-label="Örnek cümleler (sentetik)">
               {ornekler.map((o) => (
-                <button key={o.baslik} className="secondary uk-chip" onClick={() => ornekSec(o)} title={o.metin}>
+                <button key={o.baslik} className="secondary uk-chip" disabled={yukleniyor} onClick={() => ornekSec(o)} title={o.metin}>
                   {o.baslik}
                 </button>
               ))}
@@ -412,6 +457,8 @@ export function UstaKulagiPanel({ api }: Props) {
               {bekleyenSoru === "dogrulama" ? "Plakanın son haneleri (sözlü yazılabilir: “sıfır altmış bir”)" : "Müşterinin cümlesi"}
               <textarea
                 rows={3}
+                maxLength={bekleyenSoru === "dogrulama" ? 120 : 2000}
+                disabled={yukleniyor}
                 value={metin}
                 onChange={(e) => setMetin(e.target.value)}
                 onKeyDown={(e) => {
@@ -423,18 +470,18 @@ export function UstaKulagiPanel({ api }: Props) {
             <div className="uk-row">
               <label className="uk-label">
                 Plaka
-                <input value={plaka} onChange={(e) => setPlaka(e.target.value)} placeholder="61 TS 061" />
+                <input value={plaka} disabled={yukleniyor || akis.length > 0} onChange={(e) => setPlaka(e.target.value)} placeholder="61 TS 061" />
               </label>
               <label className="uk-label">
                 Km
-                <input value={km} inputMode="numeric" onChange={(e) => setKm(e.target.value.replace(/\D/g, ""))} placeholder="—" />
+                <input value={km} disabled={yukleniyor || akis.length > 0} inputMode="numeric" onChange={(e) => setKm(e.target.value.replace(/\D/g, ""))} placeholder="—" />
               </label>
             </div>
             <div className="uk-row">
               <button className="primary" disabled={yukleniyor || !durum?.enabled || !metin.trim()} onClick={() => dinle()}>
-                {yukleniyor ? "Dinleniyor…" : "Dinle ve çözümle"}
+                {yukleniyor ? "İşleniyor…" : akis.length ? "Yanıtı çözümle" : "Dinle ve çözümle"}
               </button>
-              <button className="secondary" onClick={sifirla}>
+              <button className="secondary" disabled={yukleniyor} onClick={sifirla}>
                 Yeni kabul
               </button>
             </div>
@@ -529,6 +576,15 @@ export function UstaKulagiPanel({ api }: Props) {
             {sonuc && (
               <>
                 <blockquote className="uk-reply">{sonuc.yanit.metin}</blockquote>
+                {sonuc.yanit.metin && <div className="uk-block uk-listen">
+                  <button type="button" className="secondary" disabled={yukleniyor || ses.durum === "hazirlaniyor"}
+                    onClick={() => void leylaSesiHazirla(sonuc.yanit.metin)}>
+                    {ses.durum === "hazirlaniyor" ? "Leyla’nın sesi hazırlanıyor…" : "Leyla’nın sesini hazırla"}
+                  </button>
+                  {ses.url && <audio controls src={ses.url} aria-label="Leyla ses önizlemesi" />}
+                  {ses.hata && <p role="alert">{ses.hata}</p>}
+                  <small className="muted">Yerel FreyaTTS önizlemesi. Konuşma planındaki bölüm ayarları bu önizlemeye uygulanmaz.</small>
+                </div>}
                 {sonuc.yanit.soru && (
                   <span className="pill blue">Soru amacı: {AMAC_ADI[sonuc.yanit.soru.amac] ?? sonuc.yanit.soru.amac}</span>
                 )}

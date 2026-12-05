@@ -488,6 +488,7 @@ class Dialogue:
         self.awaiting_multi_vehicle = False
         self.multi_vehicle_planned = False
         self.awaiting_next_vehicle = True
+        self.servis_kabul = None
         self.appointment_id = None
         self.reference_code = None
         self._clear_appointment_change()
@@ -1228,9 +1229,18 @@ class Dialogue:
     def _servis_kabul_turu(self, text: str) -> str | None:
         """Usta Kulağı turu. Arıza anlatımı değilse None döner ve normal akış sürer."""
         from backend.servis_kabul.motor import KabulGirdisi, _kume_olustur, analiz_et, ariza_bildirimi_mi
+        from backend.servis_kabul.yanit import yanit_plani
 
         durum = self.servis_kabul
         bekleyen = durum.get("bekleyen") if durum else None
+        if bekleyen and durum:
+            temiz = _tr_lower(text.strip()).rstrip(".!? ")
+            onceki_soru = durum["sonuc"]["yanit"].get("soru")
+            if temiz in {"anlamadım", "duyamadım", "tekrar eder misiniz", "bir daha söyler misiniz", "efendim"} and onceki_soru:
+                return onceki_soru["metin"]
+            if temiz in {"bilmiyorum", "emin değilim", "hatırlamıyorum", "geçelim"}:
+                # Eksik bilgi belirtiler ve kimlik kanıtı arasına girmez.
+                text = ""
         if not bekleyen:
             if not ariza_bildirimi_mi(_kume_olustur([text])):
                 return None
@@ -1240,7 +1250,7 @@ class Dialogue:
         ilk_tur = not durum["gecmis"]
         if bekleyen == "dogrulama":
             durum["dogrulama_yaniti"] = text
-        else:
+        elif text:
             durum["gecmis"].append(text)
         if not durum["gecmis"]:
             return None
@@ -1293,8 +1303,13 @@ class Dialogue:
             durum["bekleyen"] = None
             if "kapanis" not in parcalar:
                 parcalar["kapanis"] = kapanis
-        sira = ("yanki", "guvenlik", "servis_sonrasi", "hafiza", "soru", "sonraki_adim", "kapanis")
-        return " ".join(parcalar[k] for k in sira if parcalar.get(k))
+        plan = yanit_plani(
+            parcalar, sonuc["guvenlik"]["seviye"],
+            soru if "soru" in parcalar else None, [], parcalar.get("kapanis"),
+        )
+        metin = " ".join(segment["text"] for segment in plan["segments"])
+        yanit.update(metin=metin, parcalar=parcalar, plan=plan)
+        return metin
 
     async def answer(self, text):
         turn_id = f"{self.id}-{len(self.history) // 2 + 1}"
