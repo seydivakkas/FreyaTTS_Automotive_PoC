@@ -398,6 +398,8 @@ class Dialogue:
         self.transfer_id = None
         self.customer_phone = (customer_phone or "").strip()
         self.outbound_persisted: bool | None = None
+        # Usta Kulağı servis kabul durumu (yalnız SERVIS_KABUL_ENABLED açıkken dolar).
+        self.servis_kabul: dict | None = None
         self.caller_profile = None
         if self.customer_phone:
             try:
@@ -659,6 +661,10 @@ class Dialogue:
                 parts.append("Araç seçimi yapıldı")
         if getattr(self, "package_type", None):
             parts.append(f"Paket: {self.package_type}")
+        sk = (getattr(self, "servis_kabul", None) or {}).get("sonuc")
+        if sk and sk.get("hipotezler"):
+            ust = sk["hipotezler"][0]
+            parts.append(f"Ön kabul: {ust['baslik']} (güvenlik: {sk['guvenlik']['seviye']})")
         if not parts:
             return "Canlı operatör aktarım talebi"
         return " / ".join(parts)
@@ -1197,6 +1203,98 @@ class Dialogue:
             self._record_turn_trace(turn_id, text, "slot_offered_ask_plate", initial_status, db_mutations=0)
             return ans
 
+    def _servis_kabul_plakasi(self) -> str | None:
+        """Plaka: konuşmada söylenen; yoksa arayan numarasına bağlı profil (salt okunur, profil açmaz)."""
+        if self.plate or self.plate_draft:
+            return self.plate or self.plate_draft
+        profil = getattr(self, "caller_profile", None)
+        if profil is not None and getattr(profil, "plate", ""):
+            return profil.plate
+        if self.customer_phone:
+            try:
+                from backend.caller_memory import normalize_phone
+                from backend.db import CallerProfile
+
+                with Session() as db:
+                    p = db.scalars(
+                        select(CallerProfile).where(CallerProfile.phone == normalize_phone(self.customer_phone))
+                    ).first()
+                    return p.plate if p is not None and p.plate else None
+            except Exception:
+                return None
+        return None
+
+    def _servis_kabul_turu(self, text: str) -> str | None:
+        """Usta Kulağı turu. Arıza anlatımı değilse None döner ve normal akış sürer."""
+        from backend.servis_kabul.motor import KabulGirdisi, _kume_olustur, analiz_et, ariza_bildirimi_mi
+
+        durum = self.servis_kabul
+        bekleyen = durum.get("bekleyen") if durum else None
+        if not bekleyen:
+            if not ariza_bildirimi_mi(_kume_olustur([text])):
+                return None
+            if durum is None:
+                durum = {"gecmis": [], "sorulanlar": [], "dogrulama_yaniti": None, "sonuc": None, "bekleyen": None}
+                self.servis_kabul = durum
+        ilk_tur = not durum["gecmis"]
+        if bekleyen == "dogrulama":
+            durum["dogrulama_yaniti"] = text
+        else:
+            durum["gecmis"].append(text)
+        if not durum["gecmis"]:
+            return None
+        butce_bitti = len(durum["sorulanlar"]) >= max(0, settings.servis_kabul_max_soru)
+        tum_sorular = ["ses_niteligi", "ayirt_edici", "kosul", "konum", "onay", "baslangic", "hafiza", "dogrulama"]
+        sorulanlar = tum_sorular if butce_bitti else durum["sorulanlar"]
+        if not self.customer:
+            kapanis = "Ön kontrol randevusu için adınızı ve soyadınızı alabilir miyim?"
+        elif not self.vehicle:
+            kapanis = "Ön kontrol randevusu için aracınızın marka ve modelini söyler misiniz?"
+        else:
+            kapanis = "Size uygun bir ön kontrol saatine bakayım mı?"
+        plaka = self._servis_kabul_plakasi()
+        girdi = KabulGirdisi(
+            metin=durum["gecmis"][-1],
+            gecmis=durum["gecmis"][:-1],
+            plaka=plaka,
+            dogrulama_yaniti=durum["dogrulama_yaniti"],
+            sorulanlar=list(sorulanlar),
+            kapanis=kapanis,
+        )
+        try:
+            with Session() as db:
+                sonuc = analiz_et(girdi, db if plaka else None)
+        except Exception:
+            logger.exception("Usta Kulağı analizi başarısız; normal akışa dönülüyor")
+            self.servis_kabul = None
+            return None
+        durum["sonuc"] = sonuc
+        yanit = sonuc["yanit"]
+        soru = yanit.get("soru")
+        parcalar = dict(yanit.get("parcalar") or {})
+        if not ilk_tur:
+            parcalar["yanki"] = "Anladım, teşekkürler."
+        if bekleyen == "dogrulama":
+            dogru = bool((sonuc.get("hafiza") or {}).get("kimlik_dogrulandi"))
+            parcalar["yanki"] = (
+                "Teşekkürler, kaydınızı buldum."
+                if dogru
+                else "Bu bilgi kayıtla eşleşmedi; kayıt ayrıntılarını paylaşamıyorum ama ön kontrolü planlayabiliriz."
+            )
+            if "dogrulama" not in durum["sorulanlar"]:
+                durum["sorulanlar"].append("dogrulama")
+        if sonuc["guvenlik"]["seviye"] == "ACIL":
+            durum["bekleyen"] = None
+        elif soru and not butce_bitti:
+            durum["sorulanlar"].append(soru["amac"])
+            durum["bekleyen"] = soru["amac"]
+        else:
+            durum["bekleyen"] = None
+            if "kapanis" not in parcalar:
+                parcalar["kapanis"] = kapanis
+        sira = ("yanki", "guvenlik", "servis_sonrasi", "hafiza", "soru", "sonraki_adim", "kapanis")
+        return " ".join(parcalar[k] for k in sira if parcalar.get(k))
+
     async def answer(self, text):
         turn_id = f"{self.id}-{len(self.history) // 2 + 1}"
         initial_status = self.booking_status.value
@@ -1404,6 +1502,16 @@ class Dialogue:
             self.record_turn("user", text)
             self.record_turn("assistant", ans)
             return ans
+
+        # Usta Kulağı (SERVIS_KABUL_ENABLED): arıza anlatımını yapılandırılmış ön kabule çevirir.
+        # Bayrak kapalıyken bu blok hiç çalışmaz; randevu teyidi/seçenek beklenirken de devreye girmez.
+        if settings.servis_kabul_enabled and self.mode == "inbound" and not self.awaiting and not self.options:
+            sk_ans = self._servis_kabul_turu(text)
+            if sk_ans is not None:
+                self.record_turn("user", text)
+                self.record_turn("assistant", sk_ans)
+                self._record_turn_trace(turn_id, text, "servis_kabul", initial_status, db_mutations=0)
+                return sk_ans
 
         if self.mode == "outbound_reminder":
             norm = text.strip().lower()

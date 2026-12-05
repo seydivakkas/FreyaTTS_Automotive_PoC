@@ -94,6 +94,9 @@ class Settings(BaseSettings):
     supervisor_model_path: Path | None = None
     supervisor_model_sha256: str = ""
     supervisor_llm_fallback: bool = False
+    # Usta Kulağı (servis kabul): kapalıyken diyalog ve API davranışı değişmez.
+    servis_kabul_enabled: bool = False
+    servis_kabul_max_soru: int = 2
 
     @model_validator(mode="after")
     def _isolate_demo_data(self):
