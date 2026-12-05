@@ -32,7 +32,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 from typing import Any, Iterable
 
-from sqlalchemy import Boolean, Integer, String, select
+from sqlalchemy import Boolean, Integer, String, func, select
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.db import Base, engine, now, uid
@@ -228,7 +228,10 @@ def _crm_gecmisi(db, anahtar: str) -> list[HafizaOgesi]:
     except Exception:  # pragma: no cover
         return []
     out: list[HafizaOgesi] = []
-    for p in db.scalars(select(CallerProfile)).all():
+    sorgu = select(CallerProfile).where(
+        func.replace(func.replace(func.upper(CallerProfile.plate), " ", ""), "-", "") == anahtar
+    )
+    for p in db.scalars(sorgu).all():
         if plaka_anahtari(p.plate) != anahtar:
             continue
         try:
