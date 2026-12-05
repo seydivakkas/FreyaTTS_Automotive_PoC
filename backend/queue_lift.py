@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from threading import Lock
 from backend.config import settings
+from backend.servis_kabul.ek import ek
 from datetime import datetime, timezone, timedelta
 from typing import Any, Optional
 from zoneinfo import ZoneInfo
@@ -436,7 +437,7 @@ def get_lift_capacity_status(db: Session) -> dict[str, Any]:
                 pass
 
         if earliest_time is not None:
-            spoken_msg = f"Şu an {busy} liftimiz dolu, en erken saat {earliest_time}'te alabiliyoruz."
+            spoken_msg = f"Şu an {busy} liftimiz dolu, en erken saat {ek(str(earliest_time), 'bulunma')} alabiliyoruz."
         else:
             spoken_msg = f"Şu an {busy} liftimiz dolu; bekleme süresini şu anda hesaplayamıyorum."
 

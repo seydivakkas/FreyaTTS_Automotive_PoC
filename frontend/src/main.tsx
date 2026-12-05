@@ -32,6 +32,7 @@ import {
   TechnicianDictationPanel,
   OntologyPanel,
   AcceptanceProtocolPanel,
+  UstaKulagiPanel,
 } from "./lazyPanels";
 
 function App() {
@@ -300,6 +301,7 @@ function App() {
               onOpenConversation={openConversation}
             />}
             {tab === "Araç İçi DSP & Gürültü" && <CarDenoiserPanel api={api} rawApi={rawApi} />}
+            {tab === "Usta Kulağı" && <UstaKulagiPanel api={api} rawApi={rawApi} />}
             {tab === "Sıra & Lift Durumu" && <QueueLiftPanel api={api} />}
             {tab === "A/B Test & İnce Ayar" && (
               <ABTestingPanel api={api} rawApi={rawApi} action={action} />

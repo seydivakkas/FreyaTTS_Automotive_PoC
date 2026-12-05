@@ -52,6 +52,7 @@ from backend.routers import (
     supervisor,
     generic_resources,
     dataset,
+    servis_kabul as servis_kabul_router,
 )
 from backend.ontology import router as ontology_router
 
@@ -182,6 +183,7 @@ app.include_router(supervisor.router)
 app.include_router(ontology_router.router)
 app.include_router(generic_resources.router)
 app.include_router(dataset.router)
+app.include_router(servis_kabul_router.router)
 
 
 @app.post("/api/session-ticket", dependencies=[Depends(auth)])

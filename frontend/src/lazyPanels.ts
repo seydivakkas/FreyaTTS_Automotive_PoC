@@ -24,3 +24,4 @@ export const AcceptanceProtocolPanel = lazyPanel(
   () => import("./AcceptanceProtocolPanel"),
   "AcceptanceProtocolPanel",
 );
+export const UstaKulagiPanel = lazyPanel(() => import("./UstaKulagiPanel"), "UstaKulagiPanel");

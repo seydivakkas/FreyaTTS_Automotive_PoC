@@ -895,6 +895,29 @@ _SPECS: tuple[SettingSpec, ...] = (
         category="supervisor",
         description="Allow supervisor LLM fallback when rule/classifier abstain.",
     ),
+    # Usta Kulağı (Türkçe sesli servis kabul)
+    _spec(
+        "servis_kabul_enabled",
+        SettingValueType.BOOL,
+        False,
+        unit="flag",
+        sensitivity=SensitivityLevel.PUBLIC,
+        restart_policy=RestartPolicy.NEW_SESSION,
+        category="servis_kabul",
+        description="Usta Kulağı servis kabul turu ve API (kapalıyken diyalog değişmez).",
+    ),
+    _spec(
+        "servis_kabul_max_soru",
+        SettingValueType.INT,
+        2,
+        unit="questions",
+        sensitivity=SensitivityLevel.PUBLIC,
+        restart_policy=RestartPolicy.NEW_SESSION,
+        min_value=0,
+        max_value=5,
+        category="servis_kabul",
+        description="Bir servis kabulünde Leyla'nın sorabileceği en fazla netleştirme sorusu.",
+    ),
 )
 
 

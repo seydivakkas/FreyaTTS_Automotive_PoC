@@ -31,6 +31,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from backend.db import Appointment, BaySchedule, InspectionBay, Technician
+from backend.servis_kabul.ek import ek
 
 IST_TZ = ZoneInfo("Europe/Istanbul")
 
@@ -459,7 +460,7 @@ def generate_spoken_bay_capacity_pitch(result: CapacityCheckResult) -> str:
         except Exception:
             end_time = ""
 
-        time_clause = f"saat {req_time} ile {end_time} arasında" if end_time else f"saat {req_time}'te"
+        time_clause = f"saat {req_time} ile {end_time} arasında" if end_time else f"saat {ek(str(req_time), 'bulunma')}"
         pitch = (
             f"Seçtiğiniz {pkg_name} paketi için {time_clause} liftlerimiz, dinamometre istasyonumuz "
             f"ve uzman teknisyen kadromuz müsaittir. Randevunuzu güvenle onaylayabilirim."
@@ -474,12 +475,12 @@ def generate_spoken_bay_capacity_pitch(result: CapacityCheckResult) -> str:
                 next_time = "bir sonraki saat diliminde"
 
             pitch = (
-                f"Maalesef saat {req_time}'te {stage_desc} istasyonumuz dolu olduğundan dolayı "
-                f"bu paketi en erken saat {next_time}'te başlatabiliyoruz. Saat {next_time} sizin için uygun mudur?"
+                f"Maalesef saat {ek(str(req_time), 'bulunma')} {stage_desc} istasyonumuz dolu olduğundan dolayı "
+                f"bu paketi en erken saat {ek(str(next_time), 'bulunma')} başlatabiliyoruz. Saat {next_time} sizin için uygun mudur?"
             )
         else:
             pitch = (
-                f"Saat {req_time}'te istasyonlarımızda yoğunluk bulunmaktadır. "
+                f"Saat {ek(str(req_time), 'bulunma')} istasyonlarımızda yoğunluk bulunmaktadır. "
                 f"Lütfen günün daha sonraki bir saatini seçebilir misiniz?"
             )
 

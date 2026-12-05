@@ -1,0 +1,88 @@
+{
+  "template_only": false,
+  "package": "URUN-USTA-KULAGI",
+  "run_id": "20261205-1906-508e371",
+  "task_ids": [
+    "USTA-KULAGI.01",
+    "USTA-KULAGI.01b",
+    "USTA-KULAGI.02",
+    "USTA-KULAGI.03",
+    "USTA-KULAGI.04",
+    "USTA-KULAGI.05"
+  ],
+  "started_at": "2026-12-05T18:30:00Z",
+  "finished_at": "2026-12-05T19:06:00Z",
+  "git": {
+    "branch": "urun/usta-kulagi",
+    "commit": "508e371",
+    "parent_accepted_commit": "2b8729a",
+    "changed_paths": [
+      ".env.example",
+      "backend/config.py",
+      "backend/core/configuration/feature_flags.py",
+      "backend/core/configuration/setting_catalog.py",
+      "backend/dialogue.py",
+      "backend/lift_bay_capacity_scheduler.py",
+      "backend/main.py",
+      "backend/normalizer_rules.py",
+      "backend/queue_lift.py",
+      "backend/routers/servis_kabul.py",
+      "backend/servis_kabul/__init__.py",
+      "backend/servis_kabul/baglam.py",
+      "backend/servis_kabul/ek.py",
+      "backend/servis_kabul/guvenlik.py",
+      "backend/servis_kabul/hafiza.py",
+      "backend/servis_kabul/metin.py",
+      "backend/servis_kabul/motor.py",
+      "backend/servis_kabul/sezer.py",
+      "backend/servis_kabul/teshis.py",
+      "backend/servis_kabul/yanit.py",
+      "backend/servis_kabul/yansima.py",
+      "frontend/src/UstaKulagiPanel.tsx",
+      "frontend/src/lazyPanels.ts",
+      "frontend/src/main.tsx",
+      "frontend/src/nav.ts",
+      "frontend/src/usta-kulagi.css",
+      "frontend/tests/usta-kulagi.spec.ts",
+      "migrations/versions/025_servis_kabul_hafiza.py",
+      "tests/configuration/test_m03_config_registry.py",
+      "tests/servis_kabul/test_api_ve_diyalog.py",
+      "tests/servis_kabul/test_dilbilim.py",
+      "tests/servis_kabul/test_kabul_ve_hafiza.py",
+      "tests/test_turkce_ek_regresyon.py"
+    ],
+    "dirty": false
+  },
+  "environment": {
+    "os": "Linux (bulut çalışma alanı)",
+    "python": "3.11",
+    "device": "cpu",
+    "gpu_driver": null,
+    "cuda": null,
+    "models_present": []
+  },
+  "flags_and_profiles": {
+    "SERVIS_KABUL_ENABLED": "varsayılan false; testlerde ikisi de denendi",
+    "SERVIS_KABUL_MAX_SORU": 2
+  },
+  "commands": [
+    "pytest tests/servis_kabul tests/test_turkce_ek_regresyon.py tests/configuration/test_m03_config_registry.py -q",
+    "pytest tests/ experimental/tests/ -q -m 'not llm and not gpu and not pbx' --continue-on-collection-errors",
+    "cd frontend && npm run build",
+    "npx playwright test tests/usta-kulagi.spec.ts (yerel Chrome, sahte API)"
+  ],
+  "evidence_class": "structural",
+  "fixtures": [
+    {
+      "id": "sentetik-musteri-cumleleri",
+      "version": "1",
+      "sha256": null,
+      "seed": null
+    }
+  ],
+  "reports": [
+    "test-log.txt",
+    "decision.json"
+  ],
+  "notes": "torch kurulamadığı için (ağ izni yok) 45 test dosyası tabanda olduğu gibi toplanamadı (X8). Gerçek model, insan sesi ve SIP ölçümü yapılmadı."
+}

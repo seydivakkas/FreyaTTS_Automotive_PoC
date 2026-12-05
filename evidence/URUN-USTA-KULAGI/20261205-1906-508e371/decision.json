@@ -1,0 +1,104 @@
+{
+  "template_only": false,
+  "package": "URUN-USTA-KULAGI",
+  "run_id": "20261205-1906-508e371",
+  "package_status": "HOLD",
+  "gates": [
+    {
+      "id": "UK-G1-yapisal",
+      "status": "PASS",
+      "reason": "SK01–SK85, EK01–EK04 ve M03 katalog testleri geçti (112).",
+      "test_ids": [
+        "SK01-SK85",
+        "EK01-EK04"
+      ],
+      "evidence_refs": [
+        "test-log.txt#1"
+      ]
+    },
+    {
+      "id": "UK-G2-regresyon",
+      "status": "PASS",
+      "reason": "Tam alt kümede tabana göre yeni düşen test yok.",
+      "test_ids": [],
+      "evidence_refs": [
+        "test-log.txt#2"
+      ]
+    },
+    {
+      "id": "UK-G3-bayrak-kapali",
+      "status": "PASS",
+      "reason": "SK70, SK80: bayrak kapalıyken API 404, diyalog Usta Kulağı'na girmez.",
+      "test_ids": [
+        "SK70",
+        "SK80"
+      ],
+      "evidence_refs": [
+        "test-log.txt#1"
+      ]
+    },
+    {
+      "id": "UK-G4-on-siniflama-isabeti",
+      "status": "NOT_RUN",
+      "reason": "Usta kapanış bulgularıyla eşleşmiş gerçek veri yok; eşik kalibrasyon kümesinde dondurulacak.",
+      "test_ids": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "UK-G5-dinleme-ve-gercek-ses",
+      "status": "NOT_RUN",
+      "reason": "Leyla dinleme QA'sı, Sezer dinlemesi, insan sesi ve SIP ölçümü G4/G5'te.",
+      "test_ids": [],
+      "evidence_refs": []
+    }
+  ],
+  "test_counts": {
+    "planned": 112,
+    "executed": 112,
+    "pass": 112,
+    "fail": 0,
+    "hold": 0,
+    "not_run": null,
+    "deferred": 0
+  },
+  "known_baseline_failures": [
+    "tests/audio_frontend/test_f0_a_audio_frontend.py::test_ai03_accepted_core_gate_preflight_passes",
+    "tests/audio_rendering/test_f6_a_audio_rendering.py::test_ar01_prerequisite_accepted_lineage",
+    "tests/dialogue_foundation/test_f3_a_dialogue_foundation.py::test_df53_active_presented_challenge_with_valid_final_yes_executes",
+    "tests/dialogue_foundation/test_f3_a_dialogue_foundation.py::test_df57_isolated_db_create_commits_one_row_and_receipt",
+    "tests/dialogue_foundation/test_f3_a_dialogue_foundation.py::test_df58_isolated_db_reschedule_preserves_atomic_version_and_receipt",
+    "tests/dialogue_foundation/test_f3_a_dialogue_foundation.py::test_df59_isolated_db_cancel_preserves_scoped_cancellation_and_receipt",
+    "tests/dialogue_foundation/test_f3_a_dialogue_foundation.py::test_df66_corporate_multi_vehicle_scoped_selection_no_cross_customer_leak",
+    "tests/dialogue_foundation/test_f3_a_dialogue_foundation.py::test_df80_integrated_f2_to_f3_to_f4_with_rollback_rehearsal",
+    "tests/harness_tests/test_m08_harness.py::test_th04_approved_lineage_vs_unexplained_drift",
+    "tests/integration/test_core_gate.py::test_ci01_m00_baseline_lineage_and_feature_denominator",
+    "tests/integration/test_w2_gate.py::test_wi01_prereqs_core_and_all_seven_a_packages_accepted",
+    "tests/integration/test_w2_gate.py::test_wi11_authorized_booking_flow_with_confirmation_and_mock_receipt",
+    "tests/test_isolation.py::test_runtime_file_defaults_are_outside_project_data",
+    "tests/test_madde3_customer_experience.py::test_multi_vehicle_preplanned_booking[False]",
+    "tests/test_madde3_customer_experience.py::test_multi_vehicle_preplanned_booking[True]",
+    "tests/test_madde3_customer_experience.py::test_multi_vehicle_sequential_inquiry",
+    "tests/test_session.py::test_call_and_tts_events_feed_dashboard_metrics",
+    "tests/test_session.py::test_handle_text_input_emits_bypassed_and_f3_pipeline_events",
+    "tests/test_t02_f0_f6_telemetry_honest.py::test_handle_text_input_honesty_no_fake_defaults",
+    "tests/test_t02_f0_f6_telemetry_honest.py::test_voice_session_feed_generates_real_f0_and_f1_events",
+    "tests/test_t02_f0_f6_telemetry_honest.py::test_voice_session_process_generates_real_f2_and_f3_events"
+  ],
+  "open_decisions": [
+    "Ürün odağı: Usta Kulağı / Ekspertiz Masası / ikisi",
+    "Hafıza saklama süresi ve sözlü rıza metni",
+    "Tekrar arıza eşikleri (öneri 90 gün / 5.000 km)",
+    "Bayraktan bağımsız ek düzeltmelerinin H01 kapsamına alınması"
+  ],
+  "deferred_scope": [
+    "M07 onay/makbuz entegrasyonu",
+    "F4-C Sezer listesinin algoritmik sürümle değiştirilmesi"
+  ],
+  "rollback_verified": true,
+  "reviewer": {
+    "independent": false,
+    "name_or_session": null,
+    "reviewed_at": null
+  },
+  "next_package_started": false
+}

@@ -83,9 +83,10 @@ def test_m03_passive_isolated_imports():
 
 
 def test_setting_catalog_covers_all_77_settings_keys_and_metadata():
+    # 77 → 79: Usta Kulağı servis_kabul_enabled + servis_kabul_max_soru (bayrak arkasında yeni özellik).
     settings_fields = Settings.model_fields
-    assert len(settings_fields) == 77
-    assert len(SETTING_CATALOG) == 77
+    assert len(settings_fields) == 79
+    assert len(SETTING_CATALOG) == 79
     assert set(SETTING_CATALOG.specs.keys()) == set(settings_fields.keys())
 
     for key, spec in SETTING_CATALOG.specs.items():

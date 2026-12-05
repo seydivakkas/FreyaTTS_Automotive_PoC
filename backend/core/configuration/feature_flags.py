@@ -52,6 +52,7 @@ DEFAULT_FEATURE_FLAGS: tuple[FeatureFlagSpec, ...] = (
     _flag("supervisor_mode", SupervisorMode.OFF, setting_key="supervisor_mode", description="Supervisor rollout mode (off/shadow/guarded)."),
     _flag("fqici_enabled", False, setting_key="fqici_enabled", description="FQICI closure queue."),
     _flag("supervisor_llm_fallback", False, setting_key="supervisor_llm_fallback", description="Supervisor LLM fallback."),
+    _flag("servis_kabul_enabled", False, setting_key="servis_kabul_enabled", description="Usta Kulağı servis kabul."),
     # Experimental flags — MUST default OFF / False
     _flag("experimental_voice_seed_42", False, experimental=True, description="Allow experimental warm Leyla TTS seed 42."),
     _flag("experimental_voice_seed_77", False, experimental=True, description="Allow experimental dynamic Leyla TTS seed 77."),
