@@ -667,6 +667,8 @@ def add_vehicle_inspection(id: str, body: InspectionReportIn):
         appointment = None
         if body.appointment_id:
             appointment = db.get(Appointment, body.appointment_id)
+            if appointment is None or appointment.vehicle_id != id:
+                raise HTTPException(422, "Seçilen randevu bu araca ait değil")
 
         report = InspectionReport(
             vehicle_id=id,

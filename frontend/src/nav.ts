@@ -102,10 +102,10 @@ export const TAB_METADATA: Record<TabName, TabMeta> = {
 
   "Ekspertiz Raporları": {
     id: "Ekspertiz Raporları",
-    label: "Ekspertiz Raporları",
+    label: "Ekspertiz Masası",
     category: "workshop",
     icon: "📄",
-    description: "Dijital teslim takibi, PDF üretim ve imza onayları",
+    description: "İkinci el ekspertiz kuyruğu, PDF ve rapor gönderim takibi",
     keywords: ["ekspertiz", "rapor", "pdf", "teslim", "muayene", "skor"],
   },
   "Randevular": {
@@ -322,7 +322,7 @@ export const ROLE_PERSPECTIVES: Record<RolePerspective, PerspectiveMeta> = {
     icon: "📊",
     badge: "Takvim & Kapasite",
     description: "Randevu takvimi, lift kapasitesi, araç kataloğu, fiyatlar, raporlar ve bildirimler",
-    defaultTab: "Randevular",
+    defaultTab: "Ekspertiz Raporları",
     tabs: [
       "Randevular",
       "Sıra & Lift Durumu",

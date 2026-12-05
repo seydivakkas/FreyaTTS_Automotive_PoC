@@ -1,5 +1,6 @@
-import { useEffect, useState, useMemo } from "react";
-import { ApiFn, useEscape, errorMessage } from "./ui";
+import { useEffect, useState, useRef } from "react";
+import "./ekspertiz-masasi.css";
+import { useEscape, errorMessage } from "./ui";
 
 export type InspectionReportItem = {
   id: string;
@@ -18,22 +19,6 @@ export type InspectionReportItem = {
   vehicle_description?: string;
 };
 
-type VehicleItem = {
-  id: string;
-  description: string;
-  plate?: string;
-  vin?: string;
-};
-
-type AppointmentItem = {
-  id: string;
-  slot_id?: string;
-  vehicle_id: string;
-  customer: string;
-  confirmed: boolean;
-  corporate_account_id?: string | null;
-};
-
 type PhotoItem = {
   url: string;
   filename: string;
@@ -41,54 +26,53 @@ type PhotoItem = {
   category: string;
 };
 
-import type { ApiProps as Props } from "./api";
+import type { ApiProps as Props, Appointment, Vehicle } from "./api";
 
-// Yalnızca "Örnek doldur" düğmesiyle kullanılan örnek bulgular; form boş başlar.
-const SAMPLE_FINDINGS = {
+const EMPTY_FINDINGS = {
   paint_body: {
-    kaput: "Orijinal",
-    tavan: "Orijinal",
-    bagaj: "Orijinal",
-    sag_on_camurluk: "Orijinal",
-    sol_on_camurluk: "Orijinal",
-    sag_on_kapi: "Orijinal",
-    sol_on_kapi: "Orijinal",
-    sag_arka_kapi: "Orijinal",
-    sol_arka_kapi: "Orijinal",
-    sag_arka_camurluk: "Orijinal",
-    sol_arka_camurluk: "Orijinal",
-    notlar: "Tüm parçalar orijinal mikron kalınlığında.",
+    kaput: "",
+    tavan: "",
+    bagaj: "",
+    sag_on_camurluk: "",
+    sol_on_camurluk: "",
+    sag_on_kapi: "",
+    sol_on_kapi: "",
+    sag_arka_kapi: "",
+    sol_arka_kapi: "",
+    sag_arka_camurluk: "",
+    sol_arka_camurluk: "",
+    notlar: "",
   },
   engine_mechanical: {
-    motor_performansi_yuzde: "95%",
-    turbo_durumu: "Sorunsuz / Basınç normal",
-    enjektor_yakit: "Püskürtme normal",
-    sanziman_vites: "Kusursuz / Vuruntu yok",
-    yag_sivi_kacaklari: "Kaçak tespit edilmedi",
-    egzoz_emisyon: "Duman ve partikül normal",
+    motor_performansi_yuzde: "",
+    turbo_durumu: "",
+    enjektor_yakit: "",
+    sanziman_vites: "",
+    yag_sivi_kacaklari: "",
+    egzoz_emisyon: "",
   },
   chassis_frame: {
-    on_podyeler: "İşlemsiz / Orijinal",
-    arka_podyeler: "İşlemsiz / Orijinal",
-    on_arka_travers: "Deformasyon yok",
-    marspiyeller: "Kusursuz",
-    fren_disk_balata: "İyi durumda (%80 ömür)",
-    suspansiyon: "Denge kolları ve amortisörler sağlam",
+    on_podyeler: "",
+    arka_podyeler: "",
+    on_arka_travers: "",
+    marspiyeller: "",
+    fren_disk_balata: "",
+    suspansiyon: "",
   },
   tires_wheels: {
-    on_sol_dis_mm: "6.8 mm",
-    on_sag_dis_mm: "6.7 mm",
-    arka_sol_dis_mm: "6.2 mm",
-    arka_sag_dis_mm: "6.1 mm",
-    dot_yili: "2024",
-    jant_durumu: "Balans yapıldı, çatlak/kaynak yok",
-    stepne: "Mevcut ve sağlam",
+    on_sol_dis_mm: "",
+    on_sag_dis_mm: "",
+    arka_sol_dis_mm: "",
+    arka_sag_dis_mm: "",
+    dot_yili: "",
+    jant_durumu: "",
+    stepne: "",
   },
   interior_electronics: {
-    airbag_guvenlik: "Tüm hava yastıkları orijinal ve aktif",
-    obd_ariza_taramasi: "Elektronik beyin arıza kodu (DTC) yok",
-    klima_isitma: "Gaz basıncı ve soğutma tam kapasite",
-    koltuk_doseme: "Yırtık veya deformasyon bulunmuyor",
+    airbag_guvenlik: "",
+    obd_ariza_taramasi: "",
+    klima_isitma: "",
+    koltuk_doseme: "",
   },
 };
 
@@ -100,13 +84,12 @@ function safeJson(raw: string): string {
   }
 }
 
-const blankFindings = (): typeof SAMPLE_FINDINGS =>
-  JSON.parse(JSON.stringify(SAMPLE_FINDINGS, (_k, v) => (typeof v === "string" ? "" : v)));
+const blankFindings = () => structuredClone(EMPTY_FINDINGS);
 
 export function InspectionPanel({ api }: Props) {
   const [reports, setReports] = useState<InspectionReportItem[]>([]);
-  const [vehicles, setVehicles] = useState<VehicleItem[]>([]);
-  const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -125,7 +108,7 @@ export function InspectionPanel({ api }: Props) {
   const [formCategory, setFormCategory] = useState<
     "paint" | "engine" | "chassis" | "tires" | "interior"
   >("paint");
-  const [findings, setFindings] = useState(blankFindings());
+  const [findings, setFindings] = useState(blankFindings);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [uploadCaption, setUploadCaption] = useState("");
   const [uploadCategory, setUploadCategory] = useState("Kaporta");
@@ -143,18 +126,43 @@ export function InspectionPanel({ api }: Props) {
     }
   }
 
-  function fillSample() {
-    setTechnicianName("Örnek Teknisyen");
-    setMileage(65000);
-    setScore(92);
-    setSummary("ÖRNEK: Motor ve şanzıman performansı iyi seviyede. Kaporta ve şaside işlem tespit edilmemiştir.");
-    setFindings(JSON.parse(JSON.stringify(SAMPLE_FINDINGS)));
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<"all" | "pdf" | "send" | "sent">("all");
+  const [hasSnapshot, setHasSnapshot] = useState(false);
+  const requestInFlight = useRef(false);
+  const formRef = useRef<HTMLElement>(null);
+  const [sendReport, setSendReport] = useState<InspectionReportItem | null>(null);
+  const sendDialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!sendReport) return;
+    const dialog = sendDialog.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, [sendReport]);
+
+  useEffect(() => {
+    if (showForm) formRef.current?.focus();
+  }, [showForm]);
+
+  function openForm(appointment?: Appointment) {
+    setVehicleId(appointment?.vehicle_id ?? "");
+    setAppointmentId(appointment?.id ?? "");
+    setTechnicianName("");
+    setMileage("");
+    setScore("");
+    setSummary("");
+    setFormCategory("paint");
+    setFindings(blankFindings());
+    setPhotos([]);
+    setUploadCaption("");
+    setUploadCategory("Kaporta");
+    setShowForm(true);
   }
 
-  // Search & Filter
-  const [search, setSearch] = useState("");
-
   async function act(fn: () => Promise<void>) {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setError("");
     setSuccess("");
     setLoading(true);
@@ -163,45 +171,64 @@ export function InspectionPanel({ api }: Props) {
     } catch (e) {
       setError(errorMessage(e));
     } finally {
+      requestInFlight.current = false;
       setLoading(false);
+    }
+  }
+
+  async function listAll<T>(resource: string): Promise<T[]> {
+    const pageSize = 200;
+    const rows: T[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const page: T[] = await api(`${resource}?limit=${pageSize}&offset=${offset}`);
+      rows.push(...page);
+      if (page.length < pageSize) return rows;
     }
   }
 
   async function refresh() {
     const [reps, vehs, apps] = await Promise.all([
       api("inspections"),
-      api("vehicles"),
-      api("appointments"),
+      listAll<Vehicle>("vehicles"),
+      listAll<Appointment>("appointments"),
     ]);
     setReports(reps);
     setVehicles(vehs);
     setAppointments(apps);
-    if (vehs.length > 0 && !vehicleId) {
-      setVehicleId(vehs[0].id);
-    }
+    setHasSnapshot(true);
   }
 
   useEffect(() => {
     act(refresh);
   }, []);
 
-  // Filtered reports
-  const filteredReports = useMemo(() => {
-    if (!search.trim()) return reports;
-    const q = search.toLowerCase();
-    return reports.filter(
-      (r) =>
-        r.vehicle_plate?.toLowerCase().includes(q) ||
-        r.vehicle_description?.toLowerCase().includes(q) ||
-        r.technician_name?.toLowerCase().includes(q) ||
-        r.summary?.toLowerCase().includes(q)
-    );
-  }, [reports, search]);
+  const vehiclesById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
+  const reportedAppointments = new Set(reports.map((report) => report.appointment_id));
+  const pendingAppointments = appointments.filter((appointment) =>
+    appointment.confirmed &&
+    !["cancelled", "no_show"].includes(appointment.status) &&
+    vehiclesById.has(appointment.vehicle_id) &&
+    !reportedAppointments.has(appointment.id)
+  ).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const statusOf = (report: InspectionReportItem) =>
+    report.delivered_at ? "sent" : report.pdf_path ? "send" : "pdf";
+  const normalize = (value: string) => value.toLocaleLowerCase("tr-TR").replace(/\s+/g, "");
+  const query = normalize(search);
+  const filteredReports = reports.filter((report) =>
+    (filter === "all" || statusOf(report) === filter) &&
+    [report.vehicle_plate, report.vehicle_description, report.technician_name, report.summary]
+      .some((value) => normalize(value ?? "").includes(query))
+  );
+  const metrics = [
+    { id: "pdf", label: "PDF eksik", count: reports.filter((r) => statusOf(r) === "pdf").length },
+    { id: "send", label: "Gönderim bekliyor", count: reports.filter((r) => statusOf(r) === "send").length },
+    { id: "sent", label: "Gönderildi", count: reports.filter((r) => statusOf(r) === "sent").length },
+  ] as const;
 
   // Photo upload handler
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || uploading || loading) return;
 
     setUploading(true);
     setError("");
@@ -226,6 +253,7 @@ export function InspectionPanel({ api }: Props) {
   // Create report
   async function handleCreateReport(e: React.FormEvent) {
     e.preventDefault();
+    if (uploading) return;
     if (!vehicleId) {
       setError("Lütfen bir araç seçin.");
       return;
@@ -256,8 +284,12 @@ export function InspectionPanel({ api }: Props) {
         photos,
       };
 
-      await api(`vehicles/${vehicleId}/inspections`, "POST", payload);
-      setSuccess("Ekspertiz raporu başarıyla kaydedildi ve PDF üretildi.");
+      const report: InspectionReportItem = await api(`vehicles/${vehicleId}/inspections`, "POST", payload);
+      setReports((current) => [{ ...report,
+        vehicle_plate: vehiclesById.get(vehicleId)?.plate,
+        vehicle_description: vehiclesById.get(vehicleId)?.description,
+      }, ...current]);
+      setSuccess(report.pdf_path ? "Rapor kaydedildi. PDF hazır." : "Rapor kaydedildi. PDF üretilemedi.");
       setShowForm(false);
       // Formu temizle
       setSummary("");
@@ -272,12 +304,20 @@ export function InspectionPanel({ api }: Props) {
 
   // Send digital link via SMS/WhatsApp
   async function handleSendLink(reportId: string) {
+    setSendReport(null);
     await act(async () => {
       const res = await api(`inspections/${reportId}/send-link`, "POST");
+      if (res.delivered_at) {
+        setReports((current) => current.map((report) =>
+          report.id === reportId ? { ...report, delivered_at: res.delivered_at } : report
+        ));
+      }
       setSuccess(
         res.status === "delivered"
-          ? `Dijital rapor linki SMS ve WhatsApp üzerinden iletildi (${res.notifications_queued} bildirim).`
-          : "Bildirim sağlayıcısı yok: rapor linki gönderilmedi (simüle edildi)."
+          ? "En az bir bildirim sağlayıcı tarafından gönderildi."
+          : res.status === "simulated"
+            ? "Simülasyon: müşteriye mesaj gönderilmedi."
+            : "Gönderim doğrulanmadı. Bildirimler ekranından durumu kontrol edin."
       );
       await refresh();
     });
@@ -285,73 +325,54 @@ export function InspectionPanel({ api }: Props) {
 
   function getScoreBadge(s: number | "") {
     if (s === "") return <span className="pill">Puan girilmedi</span>;
-    if (s >= 90) return <span className="pill green">Kusursuz (A+) - {s}</span>;
-    if (s >= 75) return <span className="pill blue">İyi (B) - {s}</span>;
-    if (s >= 50) return <span className="pill yellow">Orta (C) - {s}</span>;
-    return <span className="pill red">Riskli (D) - {s}</span>;
+    if (s >= 90) return <span className="pill green">{s}/100</span>;
+    if (s >= 75) return <span className="pill blue">{s}/100</span>;
+    if (s >= 50) return <span className="pill yellow">{s}/100</span>;
+    return <span className="pill red">{s}/100</span>;
   }
 
   return (
-    <div className="section-container">
-      {/* Alert Messages */}
-      {error && <div className="alert-box error">{error}</div>}
-      {success && <div className="alert-box success">{success}</div>}
-
-      {/* Header & Metrics */}
-      <div className="stats kpi-grid-4" style={{  }}>
-        <div className="card">
-          <small>TOPLAM RAPOR</small>
-          <h2>{reports.length}</h2>
+    <div className="section-container inspection-desk" aria-busy={loading}>
+      <header className="inspection-hero">
+        <div>
+          <p>İkinci el araç operasyonu</p>
+          <h2>Ekspertiz Masası</h2>
+          <p>Randevuları rapora dönüştürün, PDF ve müşteri gönderimini takip edin.</p>
         </div>
-        <div className="card">
-          <small>DİJİTAL TESLİM EDİLEN</small>
-          <h2>{reports.filter((r) => r.delivered_at).length}</h2>
+        <div className="inspection-actions">
+          <button type="button" onClick={() => act(refresh)} disabled={loading || uploading}>Yenile</button>
+          {!showForm && <button type="button" className="selected" onClick={() => openForm()}
+            disabled={loading || !vehicles.length}>Yeni rapor</button>}
         </div>
-        <div className="card">
-          <small>ORTALAMA PUAN</small>
-          <h2>
-            {reports.length > 0
-              ? `${Math.round(
-                  reports.reduce((acc, r) => acc + r.score, 0) / reports.length
-                )}/100`
-              : "—"}
-          </h2>
-        </div>
-        <div className="card">
-          <small>A+ KUSURSUZ ARAÇLAR</small>
-          <h2>{reports.filter((r) => r.score >= 90).length}</h2>
-        </div>
+      </header>
+      {error && <div className="alert-box error" role="alert">{error}</div>}
+      {success && <div className="alert-box success" role="status">{success}</div>}
+      <div className="inspection-metrics">
+        <div><span>Rapor bekleyen randevu</span><strong>{hasSnapshot ? pendingAppointments.length : "—"}</strong></div>
+        {metrics.map(({ id, label, count }) => (
+          <button key={id} type="button" aria-pressed={filter === id} disabled={!hasSnapshot}
+            onClick={() => setFilter(filter === id ? "all" : id)}>
+            <span>{label}</span><strong>{hasSnapshot ? count : "—"}</strong>
+          </button>
+        ))}
       </div>
-
-      {/* Action Toolbar */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          margin: "1.2rem 0",
-          gap: "1rem",
-        }}
-      >
-        <input
-          type="text"
-          placeholder="Plaka, teknisyen veya özete göre ara..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{ flex: 1, padding: "0.55rem 0.8rem", borderRadius: "6px" }}
-        />
-        <button
-          className="selected"
-          onClick={() => setShowForm(!showForm)}
-          style={{ padding: "0.55rem 1.2rem" }}
-        >
-          {showForm ? "✕ Formu Kapat" : "+ Yeni Ekspertiz Raporu Oluştur"}
-        </button>
-      </div>
+      {hasSnapshot && <section className="inspection-queue" aria-labelledby="inspection-queue-title">
+        <h3 id="inspection-queue-title">Rapor bekleyen ekspertiz randevuları</h3>
+        {pendingAppointments.length ? <ul>
+          {pendingAppointments.map((appointment) => {
+            const vehicle = vehiclesById.get(appointment.vehicle_id);
+            return <li key={appointment.id}>
+              <div><strong>{vehicle?.plate || vehicle?.description}</strong>
+                <small>{vehicle?.plate && `${vehicle.description} · `}Ref. {appointment.id.slice(0, 8)}</small></div>
+              <button type="button" disabled={showForm || loading} onClick={() => openForm(appointment)}>Rapor hazırla</button>
+            </li>;
+          })}
+        </ul> : <p>Onaylanmış ve rapor bekleyen ekspertiz randevusu yok.</p>}
+      </section>}
 
       {/* NEW REPORT FORM */}
       {showForm && (
-        <section
+        <section ref={formRef} tabIndex={-1}
           style={{
             background: "#1e293b",
             padding: "1.4rem",
@@ -360,20 +381,8 @@ export function InspectionPanel({ api }: Props) {
             border: "1px solid #334155",
           }}
         >
-          <h2 style={{ marginTop: 0 }}>
-            📋 Yeni Ekspertiz Raporu{" "}
-            <button
-              type="button"
-              className="secondary"
-              onClick={fillSample}
-              style={{ marginLeft: "12px", padding: "4px 10px", fontSize: "12px" }}
-            >
-              Örnek doldur
-            </button>
-          </h2>
-          <p className="muted" style={{ margin: "0 0 12px", fontSize: "12px" }}>
-            Form boş başlar; puan, kilometre ve değerlendirmeyi siz girmelisiniz. Boş bırakılan bulgular rapora yazılmaz.
-          </p>
+          <h3>Yeni ekspertiz raporu</h3>
+          <p className="muted">Yalnızca doğruladığınız bulguları girin.</p>
           <form onSubmit={handleCreateReport}>
             <div className="grid-3"
               style={{
@@ -390,10 +399,11 @@ export function InspectionPanel({ api }: Props) {
                 <select
                   id="insp-vehicle"
                   value={vehicleId}
-                  onChange={(e) => setVehicleId(e.target.value)}
+                  onChange={(e) => { setVehicleId(e.target.value); setAppointmentId(""); }}
                   required
                   style={{ width: "100%", padding: "0.5rem", marginTop: "0.3rem" }}
                 >
+                  <option value="">Araç seçin</option>
                   {vehicles.map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.plate ? `[${v.plate}] ` : ""}
@@ -415,7 +425,7 @@ export function InspectionPanel({ api }: Props) {
                 >
                   <option value="">Randevu Seçilmedi (Doğrudan Giriş)</option>
                   {appointments
-                    .filter((a) => !vehicleId || a.vehicle_id === vehicleId)
+                    .filter((a) => a.vehicle_id === vehicleId && a.status !== "cancelled")
                     .map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.customer} (Ref: {a.id.slice(0, 8)})
@@ -488,6 +498,7 @@ export function InspectionPanel({ api }: Props) {
               <textarea
                 id="insp-summary"
                 minLength={5}
+                maxLength={1000}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 rows={2}
@@ -502,6 +513,7 @@ export function InspectionPanel({ api }: Props) {
                 style={{
                   display: "flex",
                   gap: "0.5rem",
+                  flexWrap: "wrap",
                   borderBottom: "1px solid #475569",
                   paddingBottom: "0.4rem",
                 }}
@@ -999,6 +1011,7 @@ export function InspectionPanel({ api }: Props) {
             >
               <button
                 type="button"
+                disabled={loading || uploading}
                 onClick={() => setShowForm(false)}
                 style={{ padding: "0.55rem 1.2rem" }}
               >
@@ -1007,7 +1020,7 @@ export function InspectionPanel({ api }: Props) {
               <button
                 type="submit"
                 className="selected"
-                disabled={loading}
+                disabled={loading || uploading}
                 style={{ padding: "0.55rem 1.4rem" }}
               >
                 {loading ? "Kaydediliyor..." : "💾 Raporu Kaydet & PDF Üret"}
@@ -1019,7 +1032,18 @@ export function InspectionPanel({ api }: Props) {
 
       {/* INSPECTIONS TABLE */}
       <section>
-        <h2>📄 Ekspertiz Raporları ve Dijital Teslim Takibi</h2>
+        <div className="inspection-list-heading">
+          <h3>Ekspertiz raporları</h3>
+          <label>Rapor ara<input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
+            placeholder="Plaka, araç veya teknisyen" /></label>
+          <label>Gönderim durumu<select value={filter} onChange={(e) => {
+            const value = e.target.value;
+            if (value === "all" || value === "pdf" || value === "send" || value === "sent") setFilter(value);
+          }}>
+            <option value="all">Tümü</option>
+            {metrics.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </select></label>
+        </div>
         <div className="table-wrap"><table style={{ width: "100%", marginTop: "0.8rem" }}>
           <thead>
             <tr>
@@ -1044,7 +1068,7 @@ export function InspectionPanel({ api }: Props) {
                 </td>
                 <td>{r.inspected_at?.slice(0, 16).replace("T", " ")}</td>
                 <td>{r.technician_name}</td>
-                <td>{r.mileage_km ? r.mileage_km.toLocaleString("tr-TR") + " km" : "—"}</td>
+                <td>{r.mileage_km != null ? r.mileage_km.toLocaleString("tr-TR") + " km" : "—"}</td>
                 <td>{getScoreBadge(r.score)}</td>
                 <td>
                   {r.delivered_at ? (
@@ -1053,7 +1077,7 @@ export function InspectionPanel({ api }: Props) {
                       {r.delivered_at.slice(8, 10)}.{r.delivered_at.slice(5, 7)})
                     </span>
                   ) : (
-                    <span className="pill yellow">İletilmedi</span>
+                    <span className="pill yellow">{r.pdf_path ? "Gönderim bekliyor" : "PDF eksik"}</span>
                   )}
                 </td>
                 <td>
@@ -1061,6 +1085,7 @@ export function InspectionPanel({ api }: Props) {
                     <button
                       type="button"
                       onClick={() => openPdf(r.id)}
+                      disabled={!r.pdf_path || loading}
                       style={{
                         padding: "0.3rem 0.6rem",
                         fontSize: "0.78rem",
@@ -1072,8 +1097,8 @@ export function InspectionPanel({ api }: Props) {
                       📥 PDF İndir
                     </button>
                     <button
-                      onClick={() => handleSendLink(r.id)}
-                      disabled={loading}
+                      onClick={() => setSendReport(r)}
+                      disabled={loading || !r.pdf_path || Boolean(r.delivered_at)}
                       style={{
                         padding: "0.3rem 0.6rem",
                         fontSize: "0.78rem",
@@ -1105,13 +1130,25 @@ export function InspectionPanel({ api }: Props) {
             {filteredReports.length === 0 && (
               <tr>
                 <td colSpan={7} style={{ textAlign: "center", padding: "1.5rem" }}>
-                  Kayıtlı ekspertiz raporu bulunamadı.
+                  {!hasSnapshot ? (loading ? "Raporlar yükleniyor…" : "Rapor verisi alınamadı.")
+                    : reports.length ? "Bu arama ve filtreye uyan rapor yok." : "Henüz ekspertiz raporu yok."}
                 </td>
               </tr>
             )}
           </tbody>
         </table></div>
       </section>
+
+      {sendReport && <dialog ref={sendDialog} className="inspection-dialog"
+        aria-labelledby="inspection-send-title" onCancel={() => setSendReport(null)}>
+        <h3 id="inspection-send-title">Rapor bağlantısını gönder</h3>
+        <p>{sendReport.vehicle_plate || sendReport.vehicle_description || "Seçilen araç"} için
+          kayıtlı alıcılara PDF bağlantısı gönderme isteği oluşturulacak.</p>
+        <div className="inspection-actions">
+          <button type="button" autoFocus onClick={() => setSendReport(null)}>Vazgeç</button>
+          <button type="button" className="selected" onClick={() => handleSendLink(sendReport.id)}>Gönderimi onayla</button>
+        </div>
+      </dialog>}
 
       {/* REPORT DETAIL MODAL */}
       {viewReport && (
@@ -1202,6 +1239,7 @@ export function InspectionPanel({ api }: Props) {
                 type="button"
                 className="selected"
                 onClick={() => openPdf(viewReport.id)}
+                disabled={!viewReport.pdf_path || loading}
                 style={{ padding: "0.4rem 0.9rem" }}
               >
                 📥 PDF Raporunu Görüntüle

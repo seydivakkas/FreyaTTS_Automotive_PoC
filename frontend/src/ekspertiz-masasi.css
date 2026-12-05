@@ -1,0 +1,99 @@
+/* ÖZEL LİSANS — TÜM HAKLAR SAKLIDIR */
+.inspection-desk {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.inspection-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid #35645f;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #122828, #142033 85%);
+  color: #f1f8f7;
+}
+
+.inspection-hero h2 {
+  margin: .25rem 0 .5rem;
+  font-size: clamp(1.8rem, 5vw, 3.3rem);
+  letter-spacing: -.045em;
+  line-height: 1.05;
+}
+
+.inspection-hero p { margin: 0; color: #c0d9d4; }
+.inspection-hero p:first-child { color: #80e0ca; font-weight: 650; }
+
+.inspection-desk .inspection-actions {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+
+.inspection-desk .inspection-actions .selected {
+  background: #83ead1;
+  color: #122a26;
+  border-color: #83ead1;
+  font-weight: 700;
+}
+
+.inspection-desk .inspection-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.inspection-metrics > div,
+.inspection-desk .inspection-metrics > button {
+  display: grid;
+  text-align: left;
+  align-content: space-between;
+  gap: .5rem;
+  min-width: 0;
+  background: #142237;
+  color: #c7d7e7;
+  border: 1px solid #34465a;
+  border-radius: 12px;
+  padding: .85rem 1rem;
+}
+
+.inspection-metrics strong { font-size: 1.65rem; color: #f0f7ff; }
+.inspection-desk .inspection-metrics > button[aria-pressed="true"] { border-color: #83ead1; background: #193634; }
+.inspection-desk :focus-visible { outline: 2px solid #83ead1; outline-offset: 3px; }
+
+.inspection-queue {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #34465a;
+  border-radius: 12px;
+  background: #142237;
+  color: #e9f0f8;
+}
+
+.inspection-queue ul { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.inspection-queue li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .6rem 0; border-top: 1px solid #34465a; }
+.inspection-queue small { display: block; color: #b6c8db; overflow-wrap: anywhere; }
+.inspection-queue h3, .inspection-list-heading h3 { margin: 0 0 .6rem; }
+
+.inspection-list-heading { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.inspection-list-heading h3 { margin-right: auto; }
+.inspection-list-heading label { display: grid; gap: .3rem; min-width: 0; }
+.inspection-desk .table-wrap { overflow-x: auto; }
+.inspection-desk .inspection-dialog {
+  max-width: min(30rem, calc(100vw - 2rem));
+  border: 1px solid #52708d;
+  border-radius: 14px;
+  padding: 1.4rem;
+  background: #142237;
+  color: #f0f7ff;
+}
+.inspection-dialog::backdrop { background: rgb(3 12 24 / 75%); }
+
+@media (max-width: 720px) {
+  .inspection-desk .inspection-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inspection-desk form .grid-3, .inspection-desk form .grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
