@@ -158,3 +158,34 @@ async def test_sk85_teyit_beklerken_devreye_girmez(monkeypatch):
     ans = await d.answer("fren yapınca gıcırtı da var")
     assert d.servis_kabul is None
     assert "not aldım" not in ans
+
+
+async def test_sk86_kabul_turu_llm_cagirmaz(monkeypatch):
+    """SK86: Bayrak açıkken arıza anlatımı turu LLM'e gitmez (kural tabanlı hızlı yol)."""
+    monkeypatch.setattr(settings, "servis_kabul_enabled", True)
+    cagri = []
+
+    async def sahte_chat(messages):
+        cagri.append(1)
+        yield "{}"
+
+    monkeypatch.setattr(dialogue.models, "chat", sahte_chat)
+    d = dialogue.Dialogue("SK86")
+    await d.answer("Tümsekten geçerken sağ önden takırtı geliyor.")
+    await d.answer("İki haftadır.")
+    assert cagri == []
+
+
+def test_sk87_dinleme_seti_uretici(tmp_path):
+    """SK87: Dinleme seti DINLEME_QA sütunlarıyla üretilir; hiçbir satır 'dinlendi' sayılmaz."""
+    from scripts import usta_kulagi_dinleme_seti as ds
+
+    satirlar = ds.satirlari_uret()
+    ds.yaz_csv(satirlar, tmp_path / "set.csv")
+    assert len(satirlar) >= 100
+    assert {s["Durum"] for s in satirlar} == {"Dinlenmedi"}
+    senaryolar = {s["Senaryo"] for s in satirlar}
+    assert {"Teknokent brifi örnek cümlesi", "Söylenişe göre ek", "Noktalı saat + ek", "Yer adı vurgusu (Sezer)"} <= senaryolar
+    saat = next(s for s in satirlar if s["Test ID"] == "SAAT-15.00")
+    assert saat["Yazılı metin"] == "Yarın 15.00'te sizi bekliyoruz." and "on beşte" in saat["Beklenen TTS metni"]
+    assert (tmp_path / "set.csv").read_text(encoding="utf-8-sig").startswith("QA ID,Test ID")
