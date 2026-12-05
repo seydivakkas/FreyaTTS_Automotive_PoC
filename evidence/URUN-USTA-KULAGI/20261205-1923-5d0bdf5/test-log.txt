@@ -1,0 +1,138 @@
+# Usta Kulağı — test günlüğü (run 20261205-1923-5d0bdf5)
+# Önceki çalıştırma: 20261205-1906-508e371. Bu çalıştırma araştırma brifi eşlemesinden sonra eklenenleri kapsar.
+# Ortam: Linux bulut çalışma alanı, Python 3.11, torch yok, GPU/Ollama/ağ yok.
+
+## 1) Hedefli testler
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk70_bayrak_kapaliyken_404
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk71_kimliksiz_istek_reddedilir
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk72_analiz_ve_hafiza_akisi
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk73_dilbilim_araclari
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk80_bayrak_kapaliyken_diyalog_degismez
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk81_kabul_turu_ve_soru_butcesi
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk82_dogrulama_ile_hafiza
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk83_yanlis_dogrulama_bilgi_vermez
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk84_randevu_cumlesi_normal_akista
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk85_teyit_beklerken_devreye_girmez
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk86_kabul_turu_llm_cagirmaz
+PASSED tests/servis_kabul/test_api_ve_diyalog.py::test_sk87_dinleme_seti_uretici
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk01_tr_kucuk_ofset_korur
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk02_esnek_tek_yonlu
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk03_ikileme_ve_cozumleme
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk04_yansima_turetimi[g\u0131c\u0131rd\u0131yor--(I)yor]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk04_yansima_turetimi[t\u0131k\u0131rdad\u0131--DI]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk04_yansima_turetimi[g\u0131c\u0131rt\u0131--tI]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk04_yansima_turetimi[v\u0131nl\u0131yor--lA-]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk04_yansima_turetimi[u\u011fultu--tI]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk05_ascii_asr_ve_yanlis_pozitif
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk06_ses_sembolizmi
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk07_lastik_patladi_akustik_degil
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk10_zarf_fiil_kosullari[fren yap\u0131nca-FREN]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk10_zarf_fiil_kosullari[motor so\u011fukken-SOGUK]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk10_zarf_fiil_kosullari[h\u0131zland\u0131k\xe7a art\u0131yor-HIZLA_ARTAN]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk10_zarf_fiil_kosullari[mar\u015fa bas\u0131nca-MARS]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk10_zarf_fiil_kosullari[direksiyonu sola \xe7evirince-DIREKSIYON]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk10_zarf_fiil_kosullari[t\xfcmsekten ge\xe7erken-TUMSEK]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk10_zarf_fiil_kosullari[klimay\u0131 a\xe7\u0131nca-KLIMA]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk10_zarf_fiil_kosullari[frenlerde-FREN]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk11_hiz_esigi_degeri
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk12_ayrilma_hali_konum[sa\u011f \xf6nden-SAG_ON]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk12_ayrilma_hali_konum[motordan-MOTOR_BOLMESI]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk12_ayrilma_hali_konum[alttan-ALT]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk12_ayrilma_hali_konum[egzozdan-EGZOZ]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk12_ayrilma_hali_konum[torpidodan-KABIN_ON]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk13_baslangic_ve_servis_sonrasi
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk14_yanip_sonen_lamba
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Peugeot-bulunma-Peugeot'da]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Peugeot-ilgi-Peugeot'nun]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Renault-ilgi-Renault'nun]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Renault-yonelme-Renault'ya]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[BMW-yonelme-BMW'ye]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Ford-ilgi-Ford'un]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Opel-ilgi-Opel'in]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Toyota-ilgi-Toyota'n\u0131n]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Clio-iyelik_2c-Clio'nuz]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Passat-iyelik_2c_yonelme-Passat'\u0131n\u0131za]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[3008-iyelik_2c_belirtme-3008'inizi]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[15.00-bulunma-15.00'te]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[10.00-bulunma-10.00'da]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[13:00-bulunma-13:00'te]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[40-bulunma-40'ta]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Q3-iyelik_2c-Q3'\xfcn\xfcz]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk20_soylenise_gore_ek[Chevrolet-yonelme-Chevrolet'ye]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk21_yazilisa_gore_farki_raporlanir
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk22_iyelikli_tamlama_ve_dort
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk23_ek_denetcisi
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk40_sezer_literatur_ornekleri[Ankara-AN-ka-ra]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk40_sezer_literatur_ornekleri[Adana-a-DA-na]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk40_sezer_literatur_ornekleri[Antalya-an-TAL-ya]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk40_sezer_literatur_ornekleri[\u0130stanbul-is-TAN-bul]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk40_sezer_literatur_ornekleri[Kayseri-KAY-se-ri]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk40_sezer_literatur_ornekleri[Marmaris-MAR-ma-ris]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk40_sezer_literatur_ornekleri[Torbal\u0131-TOR-ba-l\u0131]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk40_sezer_literatur_ornekleri[Sirkeci-S\u0130R-ke-ci]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk40_sezer_literatur_ornekleri[\u0130zmir-\u0130Z-mir]
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk41_sezer_kurali_genellenir
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk42_bilesik_ve_il_kapsami
+PASSED tests/servis_kabul/test_dilbilim.py::test_sk43_ekli_yer_adi_tanima
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk50_on_siniflama[Arabam fren yap\u0131nca g\u0131c\u0131r g\u0131c\u0131r ediyor-FREN_BALATA]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk50_on_siniflama[T\xfcmsekten ge\xe7erken sa\u011f \xf6nden tak\u0131rt\u0131 geliyor-ON_DUZEN]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk50_on_siniflama[Direksiyonu tam k\u0131r\u0131nca sol \xf6nden t\u0131k\u0131r t\u0131k\u0131r ses geliyor-AKS_KAFASI]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk50_on_siniflama[Mar\u015fa bas\u0131yorum t\u0131k t\u0131k yap\u0131yor ama \xe7al\u0131\u015fm\u0131yor-MARS_AKU]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk50_on_siniflama[Sabahlar\u0131 ilk \xe7al\u0131\u015ft\u0131r\u0131nca motordan t\u0131k\u0131rt\u0131 geliyor-SUPAP_ITICI]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk50_on_siniflama[Arac\u0131n alt\u0131ndan \u015f\u0131ng\u0131r \u015f\u0131ng\u0131r bir ses var r\xf6lantide-EGZOZ_KALKAN]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk50_on_siniflama[Vites de\u011fi\u015ftirirken k\xfct\xfcr k\xfct\xfcr ses geliyor-SANZIMAN]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk50_on_siniflama[R\xf6lantide araba tekliyor-ATESLEME]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk51_rulman_lastik_ayirt_sorusu
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk52_dtc_yalniz_kayittan
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk53_acil_bayrak_soru_sormaz
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk54_bugun_seviyesi
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk55_yanki_sozcuk_hizalama_ve_ek
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk56_soru_tekrarlanmaz
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk57_ariza_olmayan_cumle
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk60_riza_ve_kaynak_zorunlu
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk61_crm_ve_hafiza_birlesik_gecmis
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk62_tekrar_ariza_esigi
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk63_plaka_son_hane_dogrulama
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk64_kimliksiz_hatirlatma_yok
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk65_dogrulanmis_hafiza_cumlesi
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk66_llm_baglami_kisisel_veri_icermez
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk67_unut
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk90_yanit_plani_c7_c6
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk91_sakin_ses_ciddi_uyari
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk92_beklenen_slot[Mar\u015fa bas\u0131yorum t\u0131k t\u0131k yap\u0131yor ama \xe7al\u0131\u015fm\u0131yor-yes_no]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk92_beklenen_slot[Arabam fren yap\u0131nca g\u0131c\u0131r g\u0131c\u0131r ediyor-free_text]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk92_beklenen_slot[Ya\u011f lambas\u0131 yand\u0131, motor da \u0131s\u0131n\u0131yor-none]
+PASSED tests/servis_kabul/test_kabul_ve_hafiza.py::test_sk93_dogrulama_sorusu_plaka_slotu
+PASSED tests/test_turkce_ek_regresyon.py::test_ek01_noktali_saat_okunur[Yar\u0131n 15.00\u2019da gelin.-Yar\u0131n on be\u015fte gelin.]
+PASSED tests/test_turkce_ek_regresyon.py::test_ek01_noktali_saat_okunur[yar\u0131n 10.00\u2019da, 2.500 TL tutar\u0131nda-yar\u0131n onda, iki bin be\u015f y\xfcz T\xfcrk liras\u0131 tutar\u0131nda]
+PASSED tests/test_turkce_ek_regresyon.py::test_ek01_noktali_saat_okunur[Saat 09.30'da uygun.-Saat dokuz otuzda uygun.]
+PASSED tests/test_turkce_ek_regresyon.py::test_ek01_noktali_saat_okunur[yar\u0131n 15.00 uygun mu-yar\u0131n on be\u015f uygun mu]
+PASSED tests/test_turkce_ek_regresyon.py::test_ek02_motor_hacmi_ve_fiyat_etkilenmez[Motor 1.6 TDI-Motor bir nokta alt\u0131 te de i]
+PASSED tests/test_turkce_ek_regresyon.py::test_ek02_motor_hacmi_ve_fiyat_etkilenmez[fiyat 1.250.000 TL-fiyat bir milyon iki y\xfcz elli bin T\xfcrk liras\u0131]
+PASSED tests/test_turkce_ek_regresyon.py::test_ek03_marka_sorusu_okunusa_uyar[Ford-Ford\u2019un modeli nedir]
+PASSED tests/test_turkce_ek_regresyon.py::test_ek03_marka_sorusu_okunusa_uyar[Renault-Renault\u2019nun modeli nedir]
+PASSED tests/test_turkce_ek_regresyon.py::test_ek04_teyit_cumlesi_saat_eki
+PASSED tests/configuration/test_m03_config_registry.py::test_m03_license_headers_present_on_all_new_files
+PASSED tests/configuration/test_m03_config_registry.py::test_m03_passive_isolated_imports
+PASSED tests/configuration/test_m03_config_registry.py::test_setting_catalog_covers_all_77_settings_keys_and_metadata
+PASSED tests/configuration/test_m03_config_registry.py::test_resolver_precedence_legacy_aliases_and_validation
+PASSED tests/configuration/test_m03_config_registry.py::test_secrets_never_leak_in_repr_or_safe_projection
+PASSED tests/configuration/test_m03_config_registry.py::test_config_snapshot_immutability_revision_stability_and_atomic_rollback
+PASSED tests/configuration/test_m03_config_registry.py::test_feature_flag_registry_defaults_and_experimental_guard
+PASSED tests/configuration/test_m03_config_registry.py::test_legacy_adapter_bridges_settings_safely
+PASSED tests/configuration/test_m03_config_registry.py::test_voice_profile_registry_leyla_baseline_and_experimental_seeds
+PASSED tests/configuration/test_m03_config_registry.py::test_artifact_verifier_streaming_sha256_and_path_traversal_rejection
+PASSED tests/configuration/test_m03_config_registry.py::test_offline_preflight_read_only_without_loading_weights
+120 passed, 1 warning in 2.16s
+
+## 2) Tam alt küme (-m 'not llm and not gpu and not pbx', --continue-on-collection-errors)
+Taban (2b8729a): 21 failed, 2004 passed, 6 skipped, 1 warning, 45 errors, 44 subtests passed in 64.17s (0:01:04)
+Bu dal: 21 failed, 2113 passed, 6 skipped, 1 warning, 45 errors, 44 subtests passed in 72.35s (0:01:12)
+Tabana göre yeni düşen test: yok. 45 toplama hatası torch kaynaklı (X8), tabanla aynı.
+
+## 3) Frontend
+npm run build: başarılı. playwright tests/usta-kulagi.spec.ts (390/1440 px, sahte API): 2 passed.
+
+## 4) Ölçüm ve QA çıktıları
+analiz-gecikme.json: analiz_et CPU süresi (TTFA değildir).
+dinleme_seti.csv: 152 satır, tümü 'Dinlenmedi'; ses kaydı bu ortamda üretilmedi (model yok).

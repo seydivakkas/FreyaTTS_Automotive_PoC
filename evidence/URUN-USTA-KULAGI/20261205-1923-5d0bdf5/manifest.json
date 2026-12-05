@@ -1,0 +1,94 @@
+{
+  "template_only": false,
+  "package": "URUN-USTA-KULAGI",
+  "run_id": "20261205-1923-5d0bdf5",
+  "task_ids": [
+    "USTA-KULAGI.07",
+    "USTA-KULAGI.08",
+    "USTA-KULAGI.09",
+    "USTA-KULAGI.09b"
+  ],
+  "started_at": "2026-12-05T19:12:00Z",
+  "finished_at": "2026-12-05T19:25:00Z",
+  "git": {
+    "branch": "urun/usta-kulagi",
+    "commit": "5d0bdf5",
+    "parent_accepted_commit": "2b8729a",
+    "changed_paths": [
+      ".env.example",
+      "backend/config.py",
+      "backend/core/configuration/feature_flags.py",
+      "backend/core/configuration/setting_catalog.py",
+      "backend/dialogue.py",
+      "backend/lift_bay_capacity_scheduler.py",
+      "backend/main.py",
+      "backend/normalizer_rules.py",
+      "backend/queue_lift.py",
+      "backend/routers/servis_kabul.py",
+      "backend/servis_kabul/__init__.py",
+      "backend/servis_kabul/baglam.py",
+      "backend/servis_kabul/ek.py",
+      "backend/servis_kabul/guvenlik.py",
+      "backend/servis_kabul/hafiza.py",
+      "backend/servis_kabul/metin.py",
+      "backend/servis_kabul/motor.py",
+      "backend/servis_kabul/sezer.py",
+      "backend/servis_kabul/teshis.py",
+      "backend/servis_kabul/yanit.py",
+      "backend/servis_kabul/yansima.py",
+      "evidence/URUN-USTA-KULAGI/20261205-1906-508e371/decision.json",
+      "evidence/URUN-USTA-KULAGI/20261205-1906-508e371/manifest.json",
+      "evidence/URUN-USTA-KULAGI/20261205-1906-508e371/test-log.txt",
+      "frontend/src/UstaKulagiPanel.tsx",
+      "frontend/src/lazyPanels.ts",
+      "frontend/src/main.tsx",
+      "frontend/src/nav.ts",
+      "frontend/src/usta-kulagi.css",
+      "frontend/tests/usta-kulagi.spec.ts",
+      "migrations/versions/025_servis_kabul_hafiza.py",
+      "scripts/usta_kulagi_dinleme_seti.py",
+      "scripts/usta_kulagi_olcum.py",
+      "tests/configuration/test_m03_config_registry.py",
+      "tests/servis_kabul/test_api_ve_diyalog.py",
+      "tests/servis_kabul/test_dilbilim.py",
+      "tests/servis_kabul/test_kabul_ve_hafiza.py",
+      "tests/test_turkce_ek_regresyon.py"
+    ],
+    "dirty": false
+  },
+  "environment": {
+    "os": "Linux (bulut çalışma alanı)",
+    "python": "3.11",
+    "device": "cpu",
+    "gpu_driver": null,
+    "cuda": null,
+    "models_present": []
+  },
+  "flags_and_profiles": {
+    "SERVIS_KABUL_ENABLED": "varsayılan false; testlerde ikisi de denendi",
+    "SERVIS_KABUL_MAX_SORU": 2
+  },
+  "commands": [
+    "pytest tests/servis_kabul tests/test_turkce_ek_regresyon.py tests/configuration/test_m03_config_registry.py -q",
+    "pytest tests/ experimental/tests/ -q -m 'not llm and not gpu and not pbx' --continue-on-collection-errors",
+    "python -m scripts.usta_kulagi_olcum --tekrar 200",
+    "python -m scripts.usta_kulagi_dinleme_seti",
+    "cd frontend && npm run build && npx playwright test tests/usta-kulagi.spec.ts"
+  ],
+  "evidence_class": "structural",
+  "fixtures": [
+    {
+      "id": "sentetik-musteri-cumleleri",
+      "version": "1",
+      "sha256": null,
+      "seed": null
+    }
+  ],
+  "reports": [
+    "test-log.txt",
+    "decision.json",
+    "analiz-gecikme.json",
+    "dinleme_seti.csv"
+  ],
+  "notes": "Araştırma brifi eşlemesi sonrası eklemeler. Ses kaydı üretilmedi (model yok); analiz süresi TTFA değildir."
+}
