@@ -186,3 +186,45 @@ def test_sk67_unut(ahmet):
         hafiza.kaydet(db, plaka=ahmet, tur="tercih", ozet="Sabah saatlerini tercih ediyor", kaynak="musteri_beyani", riza=True)
         assert hafiza.unut(db, ahmet) >= 1
         assert all(o.kaynak == "servis_kaydi" for o in hafiza.gecmis(db, ahmet))
+
+
+def test_sk90_yanit_plani_c7_c6():
+    """SK90: Yanıt C7 ResponsePlan + C6 TurnContext biçiminde; LLM çağrısı 0."""
+    p = _analiz("Arabam fren yapınca gıcır gıcır ediyor")["yanit"]["plan"]
+    assert [s["kind"] for s in p["segments"]] == ["info", "question"]
+    assert p["turn_context"]["freya_utterance_kind"] == "question"
+    assert p["turn_context"]["expected_slot"] == "free_text"
+    assert p["source_path"] == "fast" and p["llm_cagrisi"] == 0
+    assert "gıcırtıyı" in p["segments"][0]["focus"]
+
+
+def test_sk91_sakin_ses_ciddi_uyari():
+    """SK91: PLANLI arızada alarm tonu yok; ACIL güvenlik parçası kesilemez ve emniyet profilinde."""
+    planli = _analiz("Arabam fren yapınca gıcır gıcır ediyor")["yanit"]["plan"]["segments"]
+    assert all(s["prozodi"]["niyet"] == "servis_randevu" for s in planli)
+    acil = _analiz("Yağ lambası yandı, motor da ısınıyor")["yanit"]["plan"]["segments"]
+    guv = [s for s in acil if s["parca"] == "guvenlik"][0]
+    assert guv["kind"] == "safety" and guv["interruptible"] is False
+    assert guv["prozodi"]["niyet"] == "emniyet_uyarisi" and guv["prozodi"]["hiz"] < 1.0
+    bugun = _analiz("Motor arıza lambası yanıp sönüyor, rölantide tekliyor")["yanit"]["plan"]["segments"]
+    assert [s for s in bugun if s["parca"] == "guvenlik"][0]["prozodi"]["niyet"] == "uyari"
+
+
+@pytest.mark.parametrize(
+    "metin,slot",
+    [
+        ("Marşa basıyorum tık tık yapıyor ama çalışmıyor", "yes_no"),
+        ("Arabam fren yapınca gıcır gıcır ediyor", "free_text"),
+        ("Yağ lambası yandı, motor da ısınıyor", "none"),
+    ],
+)
+def test_sk92_beklenen_slot(metin, slot):
+    """SK92: Sorunun biçimine göre F1/F2'ye beklenen yanıt türü bildirilir."""
+    assert _analiz(metin)["yanit"]["plan"]["turn_context"]["expected_slot"] == slot
+
+
+def test_sk93_dogrulama_sorusu_plaka_slotu(ahmet):
+    """SK93: Kimlik doğrulama sorusunda beklenen yanıt 'plate' (rakam odaklı tanıma)."""
+    with Session() as db:
+        s = analiz_et(KabulGirdisi(metin="Fren yapınca gıcırtı var", plaka=ahmet, bugun=BUGUN), db)
+    assert s["yanit"]["plan"]["turn_context"]["expected_slot"] == "plate"

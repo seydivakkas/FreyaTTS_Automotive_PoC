@@ -17,6 +17,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -121,6 +122,7 @@ class YanitSonucu:
     soru: Soru | None
     parcalar: dict[str, str] = field(default_factory=dict)
     ek_kararlari: list[dict[str, Any]] = field(default_factory=list)
+    plan: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -128,7 +130,98 @@ class YanitSonucu:
             "soru": self.soru.to_dict() if self.soru else None,
             "parcalar": self.parcalar,
             "ek_kararlari": self.ek_kararlari,
+            "plan": self.plan,
         }
+
+
+# ---------------------------------------------------------------------------
+# C7 ResponsePlan / C6 TurnContext biçiminde yanıt planı (interfaces.md).
+#
+# "Sakin ses, ciddi uyarı": Leyla sistem adına göre alarm tonu kullanmaz. Fren
+# gıcırtısı PLANLI ise yankı sakin (servis_randevu) kalır; yalnız güvenlik
+# parçası emniyet_uyarisi/uyari profilini alır. Profiller F4'ün
+# intent_prosody tablosundan okunur ve **öneri** niteliğindedir; prozodiyi
+# uygulayan tek sahip F4-C'dir (kural 8).
+# ---------------------------------------------------------------------------
+_PARCA_TURU = {
+    "yanki": ("info", "servis_randevu"),
+    "guvenlik": ("safety", None),  # seviyeye göre aşağıda
+    "servis_sonrasi": ("info", "servis_sonucu"),
+    "hafiza": ("info", "servis_sonucu"),
+    "soru": ("question", "servis_randevu"),
+    "sonraki_adim": ("info", "servis_randevu"),
+    "kapanis": ("question", "servis_randevu"),
+}
+_SIRA = ("yanki", "guvenlik", "servis_sonrasi", "hafiza", "soru", "sonraki_adim", "kapanis")
+_EVET_HAYIR = re.compile(r"\bm[ıiuü](?:sunuz|sınız|siniz|yım|yim|dır|dir)?\s*\?\s*$")
+
+
+def beklenen_slot(soru: "Soru | None", kapanis: str | None = None) -> str:
+    """C6 expected_slot: F1 tur sonu profili ve F2 karar kapısı buna göre seçilir."""
+    if soru is None:
+        k = tr_kucuk(kapanis or "")
+        if "adınızı" in k:
+            return "customer_name"
+        if "marka" in k:
+            return "vehicle_make_model"
+        return "yes_no" if k.endswith("?") else "none"
+    if soru.amac == "dogrulama":
+        return "plate"
+    metin = tr_kucuk(soru.metin)
+    if "yoksa" not in metin and metin.count(" m") <= 3 and _EVET_HAYIR.search(metin):
+        return "yes_no"
+    return "free_text"
+
+
+def _prozodi(niyet: str) -> dict[str, Any]:
+    try:
+        from backend.linguistic_frontend.intent_prosody import resolve_intent_prosody
+    except Exception:  # pragma: no cover
+        return {"niyet": niyet}
+    p = resolve_intent_prosody(niyet)
+    return {
+        "niyet": p.intent,
+        "stil": p.style_label,
+        "f0": p.f0_factor,
+        "hiz": p.rate_factor,
+        "enerji": p.energy_factor,
+        "duraklama": p.pause_factor,
+        "oncelik": p.priority,
+        "uygulayan": "F4-C (öneri; bu katman uygulamaz)",
+    }
+
+
+def yanit_plani(parcalar: dict[str, str], seviye: str, soru: "Soru | None", odak: list[str], kapanis: str | None) -> dict[str, Any]:
+    segmentler = []
+    for anahtar in _SIRA:
+        metin = parcalar.get(anahtar)
+        if not metin:
+            continue
+        tur, niyet = _PARCA_TURU[anahtar]
+        if anahtar == "guvenlik":
+            niyet = "emniyet_uyarisi" if seviye == "ACIL" else "uyari"
+        segmentler.append(
+            {
+                "parca": anahtar,
+                "text": metin,
+                "kind": tur,
+                "interruptible": not (anahtar == "guvenlik" and seviye == "ACIL"),
+                "cacheable": anahtar in ("guvenlik", "servis_sonrasi"),
+                "focus": [o for o in odak if o and tr_kucuk(o) in tr_kucuk(metin)],
+                "prozodi": _prozodi(niyet),
+            }
+        )
+    son_tur = segmentler[-1]["kind"] if segmentler else "info"
+    return {
+        "segments": segmentler,
+        "turn_context": {
+            "expected_slot": beklenen_slot(soru, kapanis if son_tur == "question" else None),
+            "freya_utterance_kind": "question" if son_tur == "question" else "info",
+            "awaiting_confirmation": False,
+        },
+        "source_path": "fast",
+        "llm_cagrisi": 0,
+    }
 
 
 def _son_parca_once(kume: IzKumesi, tur: str) -> list:
@@ -215,10 +308,12 @@ def olustur(
     y = yanki(kume, ek_kararlari, acil_lamba=acil_lamba)
     if y:
         parcalar["yanki"] = y
+    odak = [e["yazili"] for e in ek_kararlari]
     if guvenlik.seviye == "ACIL":
         parcalar["guvenlik"] = guvenlik.musteri_mesaji
         metin = " ".join(p for p in (y, guvenlik.musteri_mesaji) if p)
-        return YanitSonucu(metin=metin, soru=None, parcalar=parcalar, ek_kararlari=ek_kararlari)
+        plan = yanit_plani(parcalar, guvenlik.seviye, None, odak, None)
+        return YanitSonucu(metin=metin, soru=None, parcalar=parcalar, ek_kararlari=ek_kararlari, plan=plan)
     if guvenlik.seviye == "BUGUN":
         parcalar["guvenlik"] = guvenlik.musteri_mesaji
     if any(i.etiket == "SERVIS_SONRASI" for i in kume.tur("baslangic")):
@@ -236,6 +331,10 @@ def olustur(
         )
         if kapanis:
             parcalar["kapanis"] = kapanis
-    sira = ("yanki", "guvenlik", "servis_sonrasi", "hafiza", "soru", "sonraki_adim", "kapanis")
-    metin = " ".join(parcalar[k] for k in sira if parcalar.get(k))
-    return YanitSonucu(metin=metin, soru=soru, parcalar=parcalar, ek_kararlari=ek_kararlari)
+    metin = " ".join(parcalar[k] for k in _SIRA if parcalar.get(k))
+    if hafiza_cumlesi:
+        m = re.search(r"\d{1,2} \w+(?: \d{4})?['’]\w+", hafiza_cumlesi)
+        if m:
+            odak.append(m.group(0))
+    plan = yanit_plani(parcalar, guvenlik.seviye, soru, odak, kapanis)
+    return YanitSonucu(metin=metin, soru=soru, parcalar=parcalar, ek_kararlari=ek_kararlari, plan=plan)
