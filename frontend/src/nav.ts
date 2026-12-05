@@ -1,5 +1,6 @@
 export const TABS = [
   "Görüşme",
+  "Usta Kulağı",
   "Operatör (6002)",
   "Supervisor Kalite",
   "Araç İçi DSP & Gürültü",
@@ -53,6 +54,15 @@ export const TAB_METADATA: Record<TabName, TabMeta> = {
     description: "Canlı ses oturumu, F0–F6 boru hattı ve spektrum",
     pipelineStage: "F0–F6",
     keywords: ["mikrofon", "konuşma", "canlı", "leyla", "ses", "stepper", "audio"],
+  },
+  "Usta Kulağı": {
+    id: "Usta Kulağı",
+    label: "Usta Kulağı",
+    category: "workshop",
+    icon: "👂",
+    description: "Müşterinin anlattığı arıza sesi → iş emri taslağı, Araç Hafızası, Türkçe ek ve Sezer laboratuvarı",
+    pipelineStage: "F3–F4",
+    keywords: ["servis", "kabul", "arıza", "ses", "gıcırtı", "tıkırtı", "yansıma", "hafıza", "sezer", "ek", "usta"],
   },
   "Araç İçi DSP & Gürültü": {
     id: "Araç İçi DSP & Gürültü",
@@ -234,6 +244,7 @@ export const NAV_CATEGORIES: NavCategory[] = [
     badgeCountKey: "appointments",
     tabs: [
       TAB_METADATA["Görüşme"],
+      TAB_METADATA["Usta Kulağı"],
       TAB_METADATA["Randevular"],
       TAB_METADATA["Sıra & Lift Durumu"],
       TAB_METADATA["Ekspertiz Raporları"],
@@ -312,6 +323,7 @@ export const ROLE_PERSPECTIVES: Record<RolePerspective, PerspectiveMeta> = {
     defaultTab: "Görüşme",
     tabs: [
       "Görüşme",
+      "Usta Kulağı",
       "Operatör (6002)",
       "Geçmiş",
     ],
@@ -325,6 +337,7 @@ export const ROLE_PERSPECTIVES: Record<RolePerspective, PerspectiveMeta> = {
     defaultTab: "Randevular",
     tabs: [
       "Randevular",
+      "Usta Kulağı",
       "Sıra & Lift Durumu",
       "Araçlar ve fiyatlar",
       "Ekspertiz Raporları",
@@ -359,7 +372,7 @@ export const ROLE_PERSPECTIVES: Record<RolePerspective, PerspectiveMeta> = {
     id: "all",
     label: "Tümü",
     icon: "🌐",
-    badge: "Tüm 21 Sekme",
+    badge: `Tüm ${TABS.length} Sekme`,
     description: "FreyaTTS Automotive sistemindeki tüm ekranlar ve yönetim panelleri",
     defaultTab: "Görüşme",
     tabs: [...TABS],
