@@ -45,6 +45,7 @@ from backend.db import (
     cancel_appointment,
 )
 from backend.config import settings
+from backend.servis_kabul.ek import ek
 from backend.ami import is_real_ami
 from backend.notifications import can_send_real_notifications
 from backend.models import models
@@ -593,7 +594,7 @@ class Dialogue:
             from backend.queue_lift import get_lift_capacity_status
             cap = get_lift_capacity_status(db)
             if cap.get("all_lifts_busy") and cap.get("busy_lifts", 0) > 0 and cap.get("earliest_available_time"):
-                capacity_prefix = f"Şu an {cap['busy_lifts']} liftimiz dolu, en erken saat {cap['earliest_available_time']}'te alabiliyoruz. "
+                capacity_prefix = f"Şu an {cap['busy_lifts']} liftimiz dolu, en erken saat {ek(str(cap['earliest_available_time']), 'bulunma')} alabiliyoruz. "
         except Exception:
             capacity_prefix = ""
 
@@ -1068,7 +1069,7 @@ class Dialogue:
             if matched_vehicle is None and not match_res["candidates"]:
                 brand_only = match_res.get("brand_only_detected")
                 if brand_only and any(_tr_lower(brand_only) in _tr_lower(v.description) for v in vehicles):
-                    ans = f"{brand_only}’nın modeli nedir?"
+                    ans = f"{ek(brand_only, 'ilgi', kesme='’')} modeli nedir?"
                     self.record_turn("user", text)
                     self.record_turn("assistant", ans)
                     self._record_turn_trace(turn_id, text, "car_model_inquiry", initial_status, db_mutations=0)
@@ -1185,7 +1186,7 @@ class Dialogue:
                 price_clause = f", {price_str} tutarında" if price_str else ""
                 if any("modeli nedir" in m.get("content", "").lower() for m in self.history):
                     self.awaiting = True
-                    ans = f"{self.plate} plakalı {matched_vehicle.description} için yarın {slot_time}’da{price_clause} standart ekspertiz randevusunu onaylıyor musunuz?"
+                    ans = f"{self.plate} plakalı {matched_vehicle.description} için yarın {ek(slot_time, 'bulunma', kesme='’')}{price_clause} standart ekspertiz randevusunu onaylıyor musunuz?"
                     self.record_turn("user", text)
                     self.record_turn("assistant", ans)
                     self._record_turn_trace(turn_id, text, "car_model_provided_ask_confirm", initial_status, db_mutations=0)
@@ -1419,7 +1420,7 @@ class Dialogue:
                         slot_time = "10.00"
                     price_str = _get_vehicle_quote_str(db, self.vehicle)
                     price_clause = f", {price_str} tutarında" if price_str else ""
-                    ans = f"{self.plate} plakalı {v_desc} için yarın {slot_time}’da{price_clause} standart ekspertiz randevusunu onaylıyor musunuz?"
+                    ans = f"{self.plate} plakalı {v_desc} için yarın {ek(slot_time, 'bulunma', kesme='’')}{price_clause} standart ekspertiz randevusunu onaylıyor musunuz?"
                     self.record_turn("user", text)
                     self.record_turn("assistant", ans)
                     self._record_turn_trace(turn_id, text, "plate_correction", initial_status, db_mutations=0)
@@ -1676,7 +1677,7 @@ class Dialogue:
                     slot_time = "10.00"
                 price_str = _get_vehicle_quote_str(db, self.vehicle)
                 price_clause = f", {price_str} tutarında" if price_str else ""
-                ans = f"{self.plate} plakalı {v_desc} için yarın {slot_time}’da{price_clause} standart ekspertiz randevusunu onaylıyor musunuz?"
+                ans = f"{self.plate} plakalı {v_desc} için yarın {ek(slot_time, 'bulunma', kesme='’')}{price_clause} standart ekspertiz randevusunu onaylıyor musunuz?"
                 self.record_turn("user", text)
                 self.record_turn("assistant", ans)
                 self._record_turn_trace(turn_id, text, "plate_provided_ask_confirm", initial_status, db_mutations=0)

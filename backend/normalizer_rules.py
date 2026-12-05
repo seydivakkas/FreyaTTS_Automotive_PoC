@@ -535,6 +535,21 @@ def normalize_automotive_turkish(text: str) -> str:
         t,
         flags=re.IGNORECASE,
     )
+    # TDK yazımı "15.00" (noktalı saat). Ondalık/binlik sayıyla karışmaması için yalnız
+    # saat öneki ("yarın 15.00") veya kesmeli ek ("15.00'te") varken saat sayılır.
+    # Önceden "yarın 15.00’da" → "on beş.sıfırda" okunuyordu.
+    t = re.sub(
+        r"(?P<prefix>(?:saat|yarın|bugün|sabah|akşam)\s+)\b(?P<h>[01]?\d|2[0-3])\.(?P<m>[0-5]\d)(?![\d.,])(?:['’](?P<suf>[a-zA-ZçğıöşüÇĞİÖŞÜ]+))?\b",
+        _replace_time,
+        t,
+        flags=re.IGNORECASE,
+    )
+    t = re.sub(
+        r"(?P<prefix>)\b(?P<h>[01]?\d|2[0-3])\.(?P<m>[0-5]\d)['’](?P<suf>[a-zA-ZçğıöşüÇĞİÖŞÜ]+)\b",
+        _replace_time,
+        t,
+        flags=re.IGNORECASE,
+    )
 
     # 2. Motor hacmi sablonlari (orn. "1.5 TSI", "1.6 TDI", "2.0 BlueHDi", "1.3 TCe", "1.5 e-Power")
     def _replace_engine(m: re.Match) -> str:
