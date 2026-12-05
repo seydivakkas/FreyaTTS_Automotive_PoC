@@ -580,3 +580,10 @@
 .uk-seg.safety .uk-seg-text {
   color: var(--danger-text);
 }
+.uk-consent input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
