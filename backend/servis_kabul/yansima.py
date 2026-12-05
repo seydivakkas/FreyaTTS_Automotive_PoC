@@ -163,8 +163,8 @@ def ses_sembolizmi(soz: str) -> tuple[str, str]:
         return "UGULTU", "uzatılmış ünlü/genizsil → sürekli uğultu"
     if re.search(r"[sşz]", s) and not re.search(r"[ptkbdgç]", s):
         return "ISLIK", "yalnız ıslıklı ünsüz (s/ş/z) → hava kaçağı, ıslık"
-    if re.match(r"[bdg]", s) and re.search(r"[aıou]", s):
-        return "GUMBURTU", "tonlu patlamalı + kalın ünlü → ağır, tok darbe"
+    if re.match(r"[bdg]", s) and re.search(r"[aıouöü]", s):
+        return "GUMBURTU", "tonlu patlamalı + kalın/yuvarlak ünlü → ağır, tok darbe"
     if re.match(r"[tkçp]", s) and re.search(r"[ıi]", s):
         return "TIKIRTI", "tonsuz patlamalı + dar ünlü → hafif, tiz tıkırtı"
     if re.match(r"[tkçp]", s) and re.search(r"[aou]", s):
